@@ -387,7 +387,8 @@ build_cpp_version () {
     cd "$cpp_version_path"
 
     # CMAKE_CXX_FLAGS="-W -Wall -Werror"
-    CMAKE_CXX_FLAGS="-W -Wall -Werror -Wextra -Wshadow -Wnon-virtual-dtor -pedantic"
+    # Remove the stray leading "-W" (invalid) and keep compiler warning flags only.
+    CMAKE_CXX_FLAGS="-Wall -Werror -Wextra -Wshadow -Wnon-virtual-dtor -pedantic"
 
     # Add AddressSanitizer
     # CMAKE_CXX_FLAGS="$CMAKE_CXX_FLAGS -fsanitize=address -fno-omit-frame-pointer"
@@ -415,8 +416,14 @@ build_cpp_version () {
             log "cd $CMAKE_BUILD_PATH"
             cd "$CMAKE_BUILD_PATH"
 
-            log "cmake -G \"Unix Makefiles\" -DCMAKE_BUILD_TYPE=$c .."
-            cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=$c ..
+            # Pass C++ warning flags at configure time (per-config) so they are not interpreted by make.
+            if [ "$c" == "debug" ]; then
+                log "cmake -G \"Unix Makefiles\" -DCMAKE_BUILD_TYPE=$c -DCMAKE_CXX_FLAGS_DEBUG=\"$CMAKE_CXX_FLAGS -Wno-deprecated-declarations\" .."
+                cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE="$c" -DCMAKE_CXX_FLAGS_DEBUG="$CMAKE_CXX_FLAGS -Wno-deprecated-declarations" ..
+            else
+                log "cmake -G \"Unix Makefiles\" -DCMAKE_BUILD_TYPE=$c -DCMAKE_CXX_FLAGS_RELEASE=\"$CMAKE_CXX_FLAGS -Wno-deprecated-declarations\" .."
+                cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE="$c" -DCMAKE_CXX_FLAGS_RELEASE="$CMAKE_CXX_FLAGS -Wno-deprecated-declarations" ..
+            fi
 
             cd -
         fi
@@ -426,8 +433,8 @@ build_cpp_version () {
             TARGETS=(clean $cpp_version_name ${cpp_version_name}app $cpp_version_name-tests)
             for t in ${TARGETS[*]}
             do
-                log "cmake --build $CMAKE_BUILD_DIR --config $c --target $t -- $CMAKE_CXX_FLAGS"
-                cmake --build "$CMAKE_BUILD_DIR" --config "$c" --target "$t" -- "$CMAKE_CXX_FLAGS"
+                log "cmake --build $CMAKE_BUILD_DIR --config $c --target $t"
+                cmake --build "$CMAKE_BUILD_DIR" --config "$c" --target "$t"
 
                 # check for success/failure
                 if [ "$?" -eq 0 ]

@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <string>
+#include <vector>
 
 #include "rapidjson/document.h"
 #include "rapidjson/filereadstream.h"
@@ -30,8 +31,8 @@ namespace cppfind {
 
         FILE* fp = fopen(file_types_path.c_str(), "r");
 
-        char readBuffer[file_size];
-        rapidjson::FileReadStream is(fp, readBuffer, sizeof(readBuffer));
+        std::vector<char> readBuffer(static_cast<size_t>(file_size));
+        rapidjson::FileReadStream is(fp, readBuffer.data(), readBuffer.size());
 
         rapidjson::Document document;
 

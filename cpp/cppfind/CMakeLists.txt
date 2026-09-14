@@ -25,7 +25,7 @@ else()
 endif()
 
 include_directories(${XFIND_PATH}/cpp/cppfind/include)
-include_directories(/usr/local/include)
+include_directories(SYSTEM /usr/local/include)
 
 
 ################################################################################
@@ -98,15 +98,20 @@ target_link_libraries(${PROJECT_NAME}app ${PROJECT_NAME})
 # Test dependencies section
 ################################################################################
 
-include(FetchContent)
+# Prefer a system / package-managed Catch2 to avoid rebuilding it every time.
+# Fall back to FetchContent only if not found.
+find_package(Catch2 3.0.0 QUIET CONFIG)
+if (NOT Catch2_FOUND)
+    include(FetchContent)
 
-FetchContent_Declare(
-        Catch2
-        GIT_REPOSITORY https://github.com/catchorg/Catch2.git
-        GIT_TAG        v3.15.0
-)
+    FetchContent_Declare(
+            Catch2
+            GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+            GIT_TAG        v3.15.0
+    )
 
-FetchContent_MakeAvailable(Catch2)
+    FetchContent_MakeAvailable(Catch2)
+endif()
 
 
 ################################################################################

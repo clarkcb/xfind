@@ -405,7 +405,8 @@ function BuildCppVersion
     Set-Location $cppVersionPath
 
     # Set CMAKE_CXX_FLAGS
-    $cmakeCxxFlags = "-W -Wall -Werror -Wextra -Wshadow -Wnon-virtual-dtor -pedantic"
+    # Remove stray leading "-W" and keep compiler warning flags only.
+    $cmakeCxxFlags = "-Wall -Werror -Wextra -Wshadow -Wnon-virtual-dtor -pedantic"
 
     # Add AddressSanitizer
     # $cmakeCxxFlags = "$cmakeCxxFlags -fsanitize=address -fno-omit-frame-pointer"
@@ -428,8 +429,17 @@ function BuildCppVersion
             Log("Set-Location $cmakeBuildPath")
             Set-Location $cmakeBuildPath
 
-            Log("cmake -G ""Unix Makefiles"" -DCMAKE_BUILD_TYPE=$c ..")
-            cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=$c ..
+            if ($c -eq 'debug') {
+                $cfgFlags = "$cmakeCxxFlags -Wno-deprecated-declarations"
+                $cmakeCmdLog = "cmake -G 'Unix Makefiles' -DCMAKE_BUILD_TYPE=$c -DCMAKE_CXX_FLAGS_DEBUG=`"$cfgFlags`" .."
+                Log($cmakeCmdLog)
+                cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE="$c" -DCMAKE_CXX_FLAGS_DEBUG="$cfgFlags" ..
+            } else {
+                $cfgFlags = "$cmakeCxxFlags -Wno-deprecated-declarations"
+                $cmakeCmdLog = "cmake -G 'Unix Makefiles' -DCMAKE_BUILD_TYPE=$c -DCMAKE_CXX_FLAGS_RELEASE=`"$cfgFlags`" .."
+                Log($cmakeCmdLog)
+                cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE="$c" -DCMAKE_CXX_FLAGS_RELEASE="$cfgFlags" ..
+            }
 
             Set-Location $cppVersionPath
         }
@@ -437,8 +447,8 @@ function BuildCppVersion
         if (Test-Path $cmakeBuildPath) {
             $targets = @('clean', $cppVersionName, "${cppVersionName}app", "${cppVersionName}-tests")
             ForEach ($t in $targets) {
-                Log("cmake --build $cmakeBuildDir --config $c --target $t -- $cmakeCxxFlags")
-                cmake --build $cmakeBuildDir --config $c --target $t -- $cmakeCxxFlags
+                Log("cmake --build $cmakeBuildDir --config $c --target $t")
+                cmake --build $cmakeBuildDir --config $c --target $t
 
                 $global:BUILD_LASTEXITCODE = $LASTEXITCODE
                 if ($global:BUILD_LASTEXITCODE -eq 0) {

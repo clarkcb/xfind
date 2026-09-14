@@ -1,6 +1,7 @@
 #include "ArgTokenizer.h"
 
 #include <rapidjson/filereadstream.h>
+#include <vector>
 
 #include "FileUtil.h"
 #include "FindException.h"
@@ -289,8 +290,8 @@ namespace cppfind {
 
         FILE *fp = fopen(expanded_path.c_str(), "r");
 
-        char readBuffer[file_size];
-        rapidjson::FileReadStream is(fp, readBuffer, sizeof(readBuffer));
+        std::vector<char> readBuffer(static_cast<size_t>(file_size));
+        rapidjson::FileReadStream is(fp, readBuffer.data(), readBuffer.size());
 
         rapidjson::Document document;
         document.ParseStream(is);
