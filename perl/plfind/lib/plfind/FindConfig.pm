@@ -21,10 +21,16 @@ sub new {
     my $class = shift;
 
     my $xfind_config_dir;
-    if (defined $ENV{XFIND_CONFIG_DIR}) {
+    if (defined $ENV{XFIND_CONFIG_DIR} && length($ENV{XFIND_CONFIG_DIR}) > 0) {
         $xfind_config_dir = dir($ENV{'XFIND_CONFIG_DIR'})
     } else {
-        $xfind_config_dir = dir($ENV{'HOME'}, '.config', 'xfind');
+        my $default_config_dir;
+        if (defined $ENV{XDG_CONFIG_HOME} && length($ENV{XDG_CONFIG_HOME}) > 0) {
+            $default_config_dir = dir($ENV{'XDG_CONFIG_HOME'})
+        } else {
+            $default_config_dir = dir($ENV{'HOME'}, '.config');
+        }
+        $xfind_config_dir = $default_config_dir->subdir('xfind');
     }
 
     my $xfind_path;
