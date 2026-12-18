@@ -18,7 +18,11 @@ readonly class FindConfig
         $home = getenv('HOME');
         $xfind_config_dir = getenv('XFIND_CONFIG_DIR');
         if (!$xfind_config_dir) {
-            $xfind_config_dir = FileUtil::join_paths($home, '.config', 'xfind');
+            $default_config_dir = getenv('XDG_CONFIG_HOME');
+            if (!$default_config_dir) {
+                $default_config_dir = FileUtil::join_paths($home, '.config');
+            }
+            $xfind_config_dir = FileUtil::join_paths($default_config_dir, 'xfind');
         }
 
         $resources_path = FileUtil::join_paths(__DIR__, '..', '..', 'resources');
