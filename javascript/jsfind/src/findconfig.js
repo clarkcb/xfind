@@ -13,14 +13,23 @@ const isWin = /^win/.test(process.platform);
 const HOME_NAME = isWin ? 'USERPROFILE' : 'HOME';
 const HOME = process.env[HOME_NAME];
 
+function getDefaultXFindConfigDir() {
+  const defaultConfigDir = process.env.XDG_CONFIG_HOME
+    ? process.env.XDG_CONFIG_HOME
+    : path.join(HOME, '.config');
+  return path.join(defaultConfigDir, 'xfind');
+}
+
+function getXFindPath() {
+  return process.env.XFIND_PATH ? process.env.XFIND_PATH : path.join(HOME, 'src', 'xfind');
+}
+
 class FindConfig {
   constructor() {
-    const defaultXFindConfigDir = path.join(HOME, '.config', 'xfind');
     const xfindConfigDir = process.env.XFIND_CONFIG_DIR
       ? process.env.XFIND_CONFIG_DIR
-      : defaultXFindConfigDir;
-    const defaultXFindPath = path.join(HOME, 'src', 'xfind');
-    const xfindPath = process.env.XFIND_PATH ? process.env.XFIND_PATH : defaultXFindPath;
+      : getDefaultXFindConfigDir();
+    const xfindPath = getXFindPath();
     const jsfindPath = path.join(xfindPath, 'javascript', 'jsfind');
     const dataPath = path.join(jsfindPath, 'data');
     const fileTypesPath = path.join(dataPath, 'filetypes.json');
