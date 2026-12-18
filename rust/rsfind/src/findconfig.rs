@@ -22,14 +22,39 @@ pub struct JsonFindConfig {
 
 pub const VERSION: &str = "1.0.0";
 
+fn get_xfind_config_dir() -> String {
+    match env::var("XFIND_CONFIG_DIR") {
+        Ok(_xfind_config_dir) if !_xfind_config_dir.is_empty() => {
+            _xfind_config_dir
+        }
+        _ => {
+            match env::var("XDG_CONFIG_HOME") {
+                Ok(default_config_dir) if !default_config_dir.is_empty() => {
+                    default_config_dir + "/xfind"
+                }
+                _ => {
+                    env::var("HOME").unwrap() + "/.config/xfind"
+                }
+            }
+        }
+    }
+}
+
+fn get_xfind_path() -> String {
+    match env::var("XFIND_PATH") {
+        Ok(_xfind_path) => {
+            _xfind_path
+        }
+        Err(_) => {
+            env::var("HOME").unwrap() + "/src/xfind"
+        }
+    }
+}
+
 impl FindConfig {
     pub fn new() -> FindConfig {
-        let default_xfind_config_dir: String = env::var("HOME").unwrap() + "/.config/xfind";
-        let xfind_config_dir: String = env::var("XFIND_CONFIG_DIR")
-            .unwrap_or_else(|_error| default_xfind_config_dir);
-        let default_xfind_path: String = env::var("HOME").unwrap() + "/src/xfind";
-        let xfind_path: String = env::var("XFIND_PATH")
-            .unwrap_or_else(|_error| default_xfind_path);
+        let xfind_config_dir: String = get_xfind_config_dir();
+        let xfind_path: String = get_xfind_path();
         let version = String::from(VERSION);
         FindConfig::for_values(xfind_config_dir, xfind_path, version)
     }
