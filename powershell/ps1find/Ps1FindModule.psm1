@@ -13,8 +13,10 @@
 # Config
 ########################################
 $xFindConfigDir =Join-Path -Path $HOME -ChildPath '.config' -AdditionalChildPath 'xfind'
-if (Test-Path env:XFIND_CONFIG_DIR) {
+if ((Test-Path Env:XFIND_CONFIG_DIR) -and -not [string]::IsNullOrEmpty($env:XFIND_CONFIG_DIR)) {
     $xFindConfigDir = $env:XFIND_CONFIG_DIR
+} elseif ((Test-Path Env:XDG_CONFIG_HOME) -and -not [string]::IsNullOrEmpty($env:XDG_CONFIG_HOME)) {
+    $xFindConfigDir = Join-Path -Path $env:XDG_CONFIG_HOME -ChildPath 'xfind'
 }
 $xfindPath = Join-Path -Path $HOME -ChildPath 'src' -AdditionalChildPath 'xfind'
 if (Test-Path env:XFIND_PATH) {
