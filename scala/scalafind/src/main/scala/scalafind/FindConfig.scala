@@ -3,12 +3,23 @@ package scalafind
 import java.nio.file.Paths
 
 class FindConfig {
-  val defaultXFindConfigDir: String = Paths.get(System.getProperty("user.home"), ".config", "xfind").toString
   val fileTypesPath: String = "/filetypes.json"
   val findOptionsPath: String = "/findoptions.json"
+  private def defaultXFindConfigDir: String = {
+    val xdgConfigHome = System.getenv("XDG_CONFIG_HOME")
+    val defaultConfigDir: String = {
+      if (xdgConfigHome != null && xdgConfigHome.nonEmpty) {
+        xdgConfigHome
+      } else {
+        Paths.get(System.getProperty("user.home"), ".config").toString
+      }
+    }
+    Paths.get(defaultConfigDir, "xfind").toString
+  }
   val xFindConfigDir: String = {
-    if (System.getenv("XFIND_CONFIG_DIR") != null) {
-      System.getenv("XFIND_CONFIG_DIR")
+    val xfindConfigDir = System.getenv("XFIND_CONFIG_DIR")
+    if (xfindConfigDir != null && xfindConfigDir.nonEmpty) {
+      xfindConfigDir
     } else {
       defaultXFindConfigDir
     }
