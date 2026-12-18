@@ -17,7 +17,12 @@
 
 if [ -z "$XFIND_CONFIG_DIR" ]
 then
-    XFIND_CONFIG_DIR="$HOME/.config/xfind"
+    if [ -z "$XDG_CONFIG_HOME" ]
+    then
+        XFIND_CONFIG_DIR="$HOME/.config/xfind"
+    else
+        XFIND_CONFIG_DIR="$XDG_CONFIG_HOME/xfind"
+    fi
 fi
 
 if [ -z "$XFIND_PATH" ]
