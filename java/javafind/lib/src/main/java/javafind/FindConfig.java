@@ -5,8 +5,6 @@ import java.nio.file.Paths;
 public class FindConfig {
     public static final String DEFAULT_FILE_TYPES_PATH = "/filetypes.json";
     public static final String DEFAULT_FIND_OPTIONS_PATH = "/findoptions.json";
-    public static final String DEFAULT_XFIND_CONFIG_DIR =
-            Paths.get(System.getProperty("user.home"), ".config", "xfind").toString();
 
     private final String fileTypesPath;
     private final String findOptionsPath;
@@ -30,7 +28,11 @@ public class FindConfig {
     public String getXFindConfigDir() {
         var xfindConfigDir = System.getenv("XFIND_CONFIG_DIR");
         if (xfindConfigDir == null || xfindConfigDir.isEmpty()) {
-            xfindConfigDir = DEFAULT_XFIND_CONFIG_DIR;
+            var defaultConfigDir = System.getenv("XDG_CONFIG_HOME");
+            if (defaultConfigDir == null || defaultConfigDir.isEmpty()) {
+                defaultConfigDir = Paths.get(System.getProperty("user.home"), ".config").toString();
+            }
+            xfindConfigDir = Paths.get(defaultConfigDir, "xfind").toString();
         }
         return xfindConfigDir;
     }
