@@ -5,13 +5,15 @@
   (:require [clojure.data.json :as json])
   (:use [clojure.string :only (join)]))
 
-(def ^:const ^String DEFAULT-XFIND-CONFIG-DIR
-  (clojure.string/join java.io.File/separator [(System/getenv "HOME") ".config" "xfind"]))
+(defn get-default-config-dir ^String []
+  (or
+   (not-empty (System/getenv "XDG_CONFIG_HOME"))
+   (clojure.string/join java.io.File/separator [(System/getenv "HOME") ".config"])))
 
 (defn get-xfind-config-dir ^String []
   (or
-   (System/getenv "XFIND_CONFIG_DIR")
-   DEFAULT-XFIND-CONFIG-DIR))
+   (not-empty (System/getenv "XFIND_CONFIG_DIR"))
+   (clojure.string/join java.io.File/separator [(get-default-config-dir) "xfind"])))
 
 (def ^:const ^String DEFAULT-XFIND-PATH
   (clojure.string/join java.io.File/separator [(System/getenv "HOME") "src" "xfind"]))
@@ -37,8 +39,7 @@
   (clojure.string/join java.io.File/separator [(get-shared-path) FIND-OPTIONS-NAME]))
 
 (defn get-default-find-settings-path []
-  (let [xfind-config-dir (get-xfind-config-dir)]
-    (clojure.string/join java.io.File/separator [xfind-config-dir "settings.json"])))
+  (clojure.string/join java.io.File/separator [(get-xfind-config-dir) "settings.json"]))
 
 (defrecord FindConfig [file-types-path find-options-path default-find-settings-path])
 
