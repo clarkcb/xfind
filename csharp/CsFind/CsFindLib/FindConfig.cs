@@ -14,14 +14,23 @@ public class FindConfig
         FileTypesPath = "CsFindLib.Resources.filetypes.json";
         FindOptionsPath = "CsFindLib.Resources.findoptions.json";
 
-        var homePath = FileUtil.GetHomePath();
-        var defaultXFindConfigDir = Path.Join(homePath, ".config", "xfind");
+        var xFindConfigDir = GetXFindConfigDir();
+        DefaultFindSettingsPath = Path.Join(xFindConfigDir, "settings.json");
+    }
+
+    private static string GetXFindConfigDir()
+    {
         var xFindConfigDir = Environment.GetEnvironmentVariable("XFIND_CONFIG_DIR");
         if (string.IsNullOrEmpty(xFindConfigDir))
         {
-            xFindConfigDir = defaultXFindConfigDir;
+            var defaultConfigDir = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+            if (string.IsNullOrEmpty(defaultConfigDir))
+            {
+                var homePath = FileUtil.GetHomePath();
+                defaultConfigDir = Path.Join(homePath, ".config");
+            }
+            xFindConfigDir = Path.Join(defaultConfigDir, "xfind");
         }
-
-        DefaultFindSettingsPath = Path.Join(xFindConfigDir, "settings.json");
+        return xFindConfigDir;
     }
 }
