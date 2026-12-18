@@ -3,6 +3,7 @@
 
 #include <string>
 
+#define XFIND_DIR_NAME "xfind"
 #define XFIND_REL_PATH "src/xfind"
 #define FILE_TYPES_REL_PATH "shared/filetypes.json"
 #define FIND_OPTIONS_REL_PATH "shared/findoptions.json"

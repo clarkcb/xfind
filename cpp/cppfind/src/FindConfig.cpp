@@ -1,4 +1,5 @@
 #include "FindConfig.h"
+#include <cstdlib>
 
 namespace cppfind {
     std::string get_xfind_path() {
@@ -27,14 +28,18 @@ namespace cppfind {
 
     std::string get_xfind_config_dir() {
         const char* xf_config_dir = std::getenv("XFIND_CONFIG_DIR");
-        if (xf_config_dir == nullptr) {
-            const char* home = std::getenv("HOME");
-            if (home == nullptr) {
-                // TODO: throw exception?
-                return "";
+        if (xf_config_dir == nullptr || xf_config_dir[0] == '\0') {
+            const char* xdg_config_dir = std::getenv("XDG_CONFIG_HOME");
+            if (xdg_config_dir == nullptr || xdg_config_dir[0] == '\0') {
+                const char* home = std::getenv("HOME");
+                if (home == nullptr) {
+                    // TODO: throw exception?
+                    return "";
+                }
+                // TODO: make this cross-platform
+                return std::string(home) + "/" + XFIND_CONFIG_REL_DIR;
             }
-            // TODO: make this cross-platform
-            return std::string(home) + "/" + XFIND_CONFIG_REL_DIR;
+            return std::string(xdg_config_dir) + "/" + XFIND_DIR_NAME;
         }
         return xf_config_dir;
     }
