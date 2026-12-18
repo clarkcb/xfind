@@ -3,7 +3,6 @@ defmodule ExFind.FindConfig do
   Documentation for `ExFind.FindConfig`.
   """
 
-  @default_xfind_config_dir Path.join([System.user_home(), ".config", "xfind"])
   @default_xfind_path Path.join([System.user_home(), "src", "xfind"])
   @shared_name "shared"
   @file_types_name "filetypes.json"
@@ -11,7 +10,16 @@ defmodule ExFind.FindConfig do
   @version "0.1.0"
 
   def get_xfind_config_dir() do
-    System.get_env("XFIND_CONFIG_DIR") || @default_xfind_config_dir
+    case System.get_env("XFIND_CONFIG_DIR") do
+      xfind_config_dir when is_binary(xfind_config_dir) and byte_size(xfind_config_dir) > 0 ->
+        xfind_config_dir
+      _ ->
+        case System.get_env("XDG_CONFIG_HOME") do
+          default_config_dir when is_binary(default_config_dir) and byte_size(default_config_dir) > 0 ->
+            Path.join([default_config_dir, "xfind"])
+          _ -> Path.join([System.user_home(), ".config", "xfind"])
+        end
+    end
   end
 
   def get_default_find_settings_path() do
