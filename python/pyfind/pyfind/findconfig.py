@@ -14,8 +14,9 @@ import os
 
 def get_xfind_config_dir() -> str:
     _home = os.getenv('HOME', '')
-    _default_find_config_dir = os.path.join(_home, '.config', 'xfind')
-    _xfind_config_dir = os.getenv('XFIND_CONFIG_DIR', _default_find_config_dir)
+    _default_config_dir: str = os.getenv('XDG_CONFIG_HOME') or os.path.join(_home, '.config')
+    _default_xfind_config_dir = os.path.join(_default_config_dir, 'xfind')
+    _xfind_config_dir = os.getenv('XFIND_CONFIG_DIR') or _default_xfind_config_dir
     return _xfind_config_dir
 
 
