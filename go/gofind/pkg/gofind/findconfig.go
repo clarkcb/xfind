@@ -15,15 +15,17 @@ type FindConfig struct {
 
 func NewFindConfig() *FindConfig {
 	home := os.Getenv("HOME")
-	defaultXFindConfigDir := filepath.Join(home, ".config", "xfind")
 	xFindConfigDir := os.Getenv("XFIND_CONFIG_DIR")
 	if xFindConfigDir == "" {
-		xFindConfigDir = defaultXFindConfigDir
+		defaultConfigDir := os.Getenv("XDG_CONFIG_HOME")
+		if defaultConfigDir == "" {
+			defaultConfigDir = filepath.Join(home, ".config")
+		}
+		xFindConfigDir = filepath.Join(defaultConfigDir, "xfind")
 	}
-	defaultXFindPath := filepath.Join(home, "src", "xfind")
 	xFindPath := os.Getenv("XFIND_PATH")
 	if xFindPath == "" {
-		xFindPath = defaultXFindPath
+		xFindPath = filepath.Join(home, "src", "xfind")
 	}
 	sharedPath := filepath.Join(xFindPath, "shared")
 	defaultFindSettingsPath := filepath.Join(xFindConfigDir, "settings.json")
