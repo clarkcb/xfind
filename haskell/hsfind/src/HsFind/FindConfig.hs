@@ -37,13 +37,19 @@ defaultXfindConfigDir = do
   home <- getHomeDirectory
   return $ foldl concatPath home [".config", "xfind"]
 
+getDefaultXfindConfigDir :: IO FilePath
+getDefaultXfindConfigDir = do
+  maybeDefaultConfigDir <- lookupEnv "XDG_CONFIG_HOME"
+  case maybeDefaultConfigDir of
+    Just defaultConfigDir | not (null defaultConfigDir) -> return $ foldl concatPath defaultConfigDir ["xfind"]
+    _ -> defaultXfindConfigDir
+
 getXfindConfigDir :: IO FilePath
 getXfindConfigDir = do
-  home <- getHomeDirectory
   maybeXfindConfigDir <- lookupEnv "XFIND_CONFIG_DIR"
   case maybeXfindConfigDir of
-    Just xfindConfigDir -> return xfindConfigDir
-    Nothing -> defaultXfindConfigDir
+    Just xfindConfigDir | not (null xfindConfigDir) -> return xfindConfigDir
+    _ -> getDefaultXfindConfigDir
 
 defaultXfindPath :: IO FilePath
 defaultXfindPath = do
