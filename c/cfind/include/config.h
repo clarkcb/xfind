@@ -9,6 +9,8 @@
 
 void get_home_path(char *dest);
 
+void get_xfind_config_dir(char *dest);
+
 void get_xfind_path(char *dest);
 
 void get_file_types_path(char *dest);

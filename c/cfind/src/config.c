@@ -22,19 +22,25 @@ void get_xfind_config_dir(char *dest)
     }
     dest[0] = '\0';
     const char *xfind_config_dir = getenv("XFIND_CONFIG_DIR");
-    if (xfind_config_dir == NULL) {
-        char home_path[MAX_PATH_LENGTH];
-        get_home_path(home_path);
-        const size_t home_len = strnlen(home_path, MAX_PATH_LENGTH);
+    if (xfind_config_dir != NULL && xfind_config_dir[0] != '\0') {
+        strcat(dest, xfind_config_dir);
+        return;
+    }
+
+    const char *xdg_config_dir = getenv("XDG_CONFIG_HOME");
+    if (xdg_config_dir != NULL && xdg_config_dir[0] != '\0') {
+        strcat(dest, xdg_config_dir);
+        strcat(dest, PATH_SEPARATOR_S);
+        strcat(dest, "xfind");
+        return;
+    }
+
+    char home_path[MAX_PATH_LENGTH];
+    get_home_path(home_path);
+    if (home_path[0] != '\0') {
         strcat(dest, home_path);
         strcat(dest, PATH_SEPARATOR_S);
-        const size_t xfind_config_rel_dir_len = strnlen(DEFAULT_XFIND_CONFIG_REL_DIR, MAX_PATH_LENGTH);
         strcat(dest, DEFAULT_XFIND_CONFIG_REL_DIR);
-        dest[home_len + xfind_config_rel_dir_len + 2] = '\0';
-    } else {
-        const size_t xfind_config_dir_len = strnlen(xfind_config_dir, MAX_PATH_LENGTH);
-        strcat(dest, xfind_config_dir);
-        dest[xfind_config_dir_len] = '\0';
     }
 }
 

@@ -78,6 +78,7 @@ target_link_libraries(${PROJECT_NAME}app ${PROJECT_NAME})
 
 set(TEST_FILES
         test/test_common.h test/test_common.c
+        test/test_findconfig.h test/test_findconfig.c
         test/test_filetypes.h test/test_filetypes.c
         test/test_fileutil.h test/test_fileutil.c
         test/test_finder.h test/test_finder.c

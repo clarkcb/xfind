@@ -4,11 +4,15 @@
 #include "test_finder.h"
 #include "test_findoptions.h"
 #include "test_findsettings.h"
+#include "test_findconfig.h"
 
 int main(int argc, char *argv[])
 {
 	// test_common
 	test_last_index_of_char_in_string();
+
+	// test_findconfig
+	test_get_xfind_config_dir();
 
 	// test_filetypes
     test_file_type_from_name();
