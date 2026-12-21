@@ -86,6 +86,10 @@ class ArgTokenizer {
     }
     return { err, argToken };
   }
+  isValidArgName(argName) {
+    return this.boolMap[argName] || this.strMap[argName] || this.intMap[argName];
+  }
+
 
   tokenizeArgs(args) {
     let err = null;
@@ -111,7 +115,12 @@ class ArgTokenizer {
                   args.unshift(parts[1]);
                 }
               }
-              argNames.push(arg);
+              if (this.isValidArgName(longArg)) {
+                argNames.push(longArg);
+              } else {
+                err = new Error(`Invalid option: ${longArg}`);
+                break;
+              }
             } else {
               err = new Error(`Invalid option: ${arg}`);
               break;
