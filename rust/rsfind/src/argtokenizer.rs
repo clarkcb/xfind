@@ -132,6 +132,14 @@ impl ArgTokenizer {
             }
         }
     }
+    fn is_valid_arg_name(&self, arg_name: &str) -> bool {
+        self.bool_map.contains_key(arg_name)
+            || self.string_map.contains_key(arg_name)
+            || self.int_map.contains_key(arg_name)
+            || self.long_map.contains_key(arg_name)
+            || arg_name == "settings-file"
+    }
+
 
     fn rec_tokenize_args(&self, mut args: Iter<String>, mut arg_tokens: Vec<ArgToken>) -> Result<Vec<ArgToken>, FindError> {
         match args.next() {
@@ -146,26 +154,35 @@ impl ArgTokenizer {
             Some(next_arg) if LONG_ARG_REGEX.is_match(&next_arg) => {
                 // Handle long arg - this is where most of the processing happens
                 let long_arg = next_arg.trim_start_matches('-');
-                if self.bool_map.contains_key(long_arg) {
-                    arg_tokens.push(ArgToken::Bool { name: long_arg.into(), value: true });
-                    self.rec_tokenize_args(args, arg_tokens)
-                } else {
-                    match args.next() {
-                        Some(arg_val) => {
-                            if self.string_map.contains_key(long_arg) {
-                                arg_tokens.push(ArgToken::String { name: long_arg.into(), value: arg_val.into() });
-                                self.rec_tokenize_args(args, arg_tokens)
-                            } else if self.int_map.contains_key(long_arg) {
-                                let i = arg_val.parse::<i32>().unwrap_or(0);
-                                arg_tokens.push(ArgToken::Int { name: long_arg.into(), value: i });
-                                self.rec_tokenize_args(args, arg_tokens)
-                            } else if self.long_map.contains_key(long_arg) {
-                                match self.tokenize_long_arg(long_arg, arg_val) {
-                                    Ok(arg_token) => {
-                                        arg_tokens.push(arg_token);
-                                        self.rec_tokenize_args(args, arg_tokens)
-                                    },
-                                    Err(error) => return Err(FindError::new(&error.to_string())),
+                if self.is_valid_arg_name(long_arg) {
+                    if self.bool_map.contains_key(long_arg) {
+                        arg_tokens.push(ArgToken::Bool { name: long_arg.into(), value: true });
+                        self.rec_tokenize_args(args, arg_tokens)
+                    } else {
+                        match args.next() {
+                            Some(arg_val) => {
+                                if self.string_map.contains_key(long_arg) {
+                                    arg_tokens.push(ArgToken::String { name: long_arg.into(), value: arg_val.into() });
+                                    self.rec_tokenize_args(args, arg_tokens)
+                                } else if self.int_map.contains_key(long_arg) {
+                                    let i = arg_val.parse::<i32>().unwrap_or(0);
+                                    arg_tokens.push(ArgToken::Int { name: long_arg.into(), value: i });
+                                    self.rec_tokenize_args(args, arg_tokens)
+                                } else if self.long_map.contains_key(long_arg) {
+                                    match self.tokenize_long_arg(long_arg, arg_val) {
+                                        Ok(arg_token) => {
+                                            arg_tokens.push(arg_token);
+                                            self.rec_tokenize_args(args, arg_tokens)
+                                        },
+                                        Err(error) => return Err(FindError::new(&error.to_string())),
+                                    }
+                                } else if long_arg == "settings-file" {
+                                    arg_tokens.push(ArgToken::String { name: long_arg.into(), value: arg_val.into() });
+                                    self.rec_tokenize_args(args, arg_tokens)
+                                } else {
+                                    Err(FindError::new(
+                                        format!("Invalid option: {}", &long_arg).as_str(),
+                                    ))
                                 }
                             } else if long_arg == "settings-file" {
                                 arg_tokens.push(ArgToken::String { name: long_arg.into(), value: arg_val.into() });
