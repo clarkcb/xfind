@@ -83,6 +83,13 @@ namespace cppfind {
         return {arg_name, ARG_TOKEN_TYPE_LONG, long_val * multiplier};
     }
 
+    bool ArgTokenizer::is_valid_arg_name(const std::string& arg_name) const {
+        return m_bool_map.contains(arg_name)
+            || m_str_map.contains(arg_name)
+            || m_int_map.contains(arg_name)
+            || m_long_map.contains(arg_name);
+    }
+
     std::vector<ArgToken> ArgTokenizer::tokenize_args(int argc, char **argv) const {
         std::vector<ArgToken> arg_tokens{};
         std::deque<std::string> arg_deque;
@@ -106,15 +113,20 @@ namespace cppfind {
                         msg.append(next_arg);
                         throw FindException(msg);
                     }
-                    next_arg = next_arg.substr(2);
-                    std::vector<std::string> parts = StringUtil::split_string(next_arg, '=');
+                    std::string long_arg = next_arg.substr(2);
+                    std::vector<std::string> parts = StringUtil::split_string(long_arg, '=');
                     if (!parts.empty()) {
-                        next_arg = parts[0];
+                        long_arg = parts[0];
                     }
                     if (parts.size() > 1) {
                         next_val = parts[1];
                     }
-                    next_arg_deque.emplace_back(next_arg);
+                    if (is_valid_arg_name(long_arg)) {
+                        next_arg_deque.emplace_back(long_arg);
+                    } else {
+                        std::string msg{"Invalid option: " + long_arg};
+                        throw FindException(msg);
+                    }
 
                 } else if (next_arg.size() > 1) {
                     next_arg = next_arg.substr(1);

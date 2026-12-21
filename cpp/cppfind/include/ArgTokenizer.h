@@ -31,6 +31,7 @@ namespace cppfind {
         std::unordered_map<std::string, std::string> m_str_map;
         std::unordered_map<std::string, std::string> m_int_map;
         std::unordered_map<std::string, std::string> m_long_map;
+        [[nodiscard]] bool is_valid_arg_name(const std::string& arg_name) const;
         std::vector<ArgToken> tokenize_document(rapidjson::Document& document) const;
 
     };
