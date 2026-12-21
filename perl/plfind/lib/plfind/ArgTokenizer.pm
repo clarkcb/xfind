@@ -81,6 +81,13 @@ sub tokenize_int_arg {
     }
     return ($arg_token, $err);
 }
+sub is_valid_arg_name {
+    my ($self, $arg_name) = @_;
+    return (exists $self->{bool_hash}->{$arg_name})
+        || (exists $self->{str_hash}->{$arg_name})
+        || (exists $self->{int_hash}->{$arg_name});
+}
+
 
 sub tokenize_args {
     my ($self, $args) = @_;
@@ -98,7 +105,12 @@ sub tokenize_args {
                         $arg = $elems[0];
                         unshift(@$args, $elems[1]);
                     }
-                    push(@arg_names, $arg);
+                    if ($self->is_valid_arg_name($long_arg)) {
+                        push(@arg_names, $long_arg);
+                    } else {
+                        push(@errs, "Invalid option: $long_arg");
+                        last;
+                    }
                 } else {
                     push(@errs, "Invalid option: $arg");
                     last;
