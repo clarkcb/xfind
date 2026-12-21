@@ -90,6 +90,14 @@ public class ArgTokenizer {
         } else {
             throw FindError(msg: "Invalid value for option \(argName): \(argVal)")
         }
+    
+    private func isValidArgName(_ argName: String) -> Bool {
+        boolDict.index(forKey: argName) != nil
+        || stringDict.index(forKey: argName) != nil
+        || intDict.index(forKey: argName) != nil
+        || longDict.index(forKey: argName) != nil
+        || argName == "settings-file"
+    }
     }
 
     public func tokenizeArgs(_ args: [String]) throws -> [ArgToken] {
@@ -114,7 +122,11 @@ public class ArgTokenizer {
                                 argVal = String(parts[1])
                             }
                         }
-                        argNames.append(arg)
+                        if isValidArgName(argName) {
+                            argNames.append(argName)
+                        } else {
+                            throw FindError(msg: "Invalid option: \(argName)")
+                        }
                     } else {
                         throw FindError(msg: "Invalid option: \(arg)")
                     }
