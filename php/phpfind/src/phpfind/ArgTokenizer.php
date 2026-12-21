@@ -95,6 +95,12 @@ class ArgTokenizer {
         }
         return new ArgToken($arg_name, ArgTokenType::Int, $i);
     }
+    private function is_valid_arg_name(string $arg_name): bool {
+        return array_key_exists($arg_name, $this->bool_map)
+            || array_key_exists($arg_name, $this->str_map)
+            || array_key_exists($arg_name, $this->int_map);
+    }
+
 
     /**
      * @param string[] $args
@@ -119,7 +125,11 @@ class ArgTokenizer {
                                 $arg_value = $elems[1];
                                 array_unshift($args, $arg_value);
                             }
-                            $arg_names[] = $arg;
+                            if ($this->is_valid_arg_name($long_arg)) {
+                                $arg_names[] = $long_arg;
+                            } else {
+                                throw new FindException("Invalid option: $long_arg");
+                            }
                         } else {
                             throw new FindException("Invalid option: $arg");
                         }
