@@ -128,6 +128,22 @@ func (at *ArgTokenizer) TokenizeLongArg(argName string, argVal string) (*ArgToke
 	}
 	return &ArgToken{argName, ArgTokenTypeLong, longVal}, nil
 }
+func (at *ArgTokenizer) isValidArgName(argName string) bool {
+	isValid := false
+	if _, isBool := at.BoolMap[argName]; isBool {
+		isValid = true
+	} else if _, isString := at.StringMap[argName]; isString {
+		isValid = true
+	} else if _, isInt := at.IntMap[argName]; isInt {
+		isValid = true
+	} else if _, isLong := at.LongMap[argName]; isLong {
+		isValid = true
+	} else if argName == "settings-file" {
+		isValid = true
+	}
+	return isValid
+}
+
 
 func (at *ArgTokenizer) TokenizeArgs(args []string) ([]*ArgToken, error) {
 	var argTokens []*ArgToken
@@ -148,7 +164,11 @@ func (at *ArgTokenizer) TokenizeArgs(args []string) ([]*ArgToken, error) {
 						argVal = parts[1]
 					}
 				}
-				argNames = append(argNames, longArg)
+				if at.isValidArgName(longArg) {
+					argNames = append(argNames, longArg)
+				} else {
+					return nil, fmt.Errorf("Invalid option: %s", longArg)
+				}
 			} else if len(args[i]) > 1 {
 				// Process short arg(s)
 				shortArgs := strings.TrimLeft(args[i], "-")
