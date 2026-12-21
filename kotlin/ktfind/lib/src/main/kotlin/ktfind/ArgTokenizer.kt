@@ -184,6 +184,13 @@ class ArgTokenizer(options: List<Option>) {
             }
         return argTokens + nextArgTokens
     }
+    private fun isValidArgName(argName: String): Boolean {
+        return boolMap.containsKey(argName)
+                || strMap.containsKey(argName)
+                || intMap.containsKey(argName)
+                || longMap.containsKey(argName)
+    }
+
 
     fun tokenizeArgs(args: Array<String>): List<ArgToken> {
         fun recArgTokensFromArgs(args: List<String>, argTokens: List<ArgToken>): List<ArgToken> {
@@ -197,6 +204,9 @@ class ArgTokenizer(options: List<Option>) {
             }
             if (nextArg matches longArgWithoutValRegex) {
                 val match = longArgWithoutValRegex.matchEntire(nextArg)
+                if (!isValidArgName(longArg)) {
+                    throw FindException("Invalid option: $longArg")
+                }
                 val longArg = match!!.groupValues[1]
                 val argVal: String? =
                     if ((strMap.containsKey(longArg)
