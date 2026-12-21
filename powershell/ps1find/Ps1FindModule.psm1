@@ -674,6 +674,13 @@ class ArgTokenizer {
         } else {
             throw "Invalid value for option ${argName}: $argVal"
         }
+    
+    [bool]IsValidArgName([string]$argName) {
+        return $this.BoolMap.ContainsKey($argName) -or
+            $this.StrMap.ContainsKey($argName) -or
+            $this.IntMap.ContainsKey($argName) -or
+            $this.LongMap.ContainsKey($argName)
+    }
     }
 
     [ArgToken[]]TokenizeArgs([string[]]$argList) {
@@ -696,7 +703,10 @@ class ArgTokenizer {
                             $argVal = $parts[1]
                         }
                     }
-                    $argNames += $arg
+                    if (-not $this.IsValidArgName($longArg)) {
+                        throw "Invalid option: $longArg"
+                    }
+                    $argNames += $longArg
                 } else {
                     $arg = $arg.Substring(1)
                     # TODO: add each char as separate arg
