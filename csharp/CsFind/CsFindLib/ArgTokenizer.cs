@@ -111,6 +111,14 @@ public class ArgTokenizer
 	    return new ArgToken(argName, ArgTokenType.Long, lng);
     }
     
+    private bool IsValidArgName(string argName)
+	{
+		return BoolDictionary.ContainsKey(argName)
+		       || StringDictionary.ContainsKey(argName)
+		       || IntDictionary.ContainsKey(argName)
+		       || LongDictionary.ContainsKey(argName);
+	}
+    
     public List<ArgToken> TokenizeArgs(IEnumerable<string> args)
 	{
 		var argTokens = new List<ArgToken>();
@@ -125,21 +133,25 @@ public class ArgTokenizer
 				if (arg.StartsWith("--") && arg.Length > 2)
 				{
 					// Process long arg
-					arg = arg[2..];
+					var longArg = arg[2..];
 					// TODO: if = in arg, split
-					if (arg.Contains('='))
+					if (longArg.Contains('='))
 					{
-						var parts = arg.Split('=');
+						var parts = longArg.Split('=');
 						if (parts.Length > 0 && !string.IsNullOrEmpty(parts[0]))
 						{
-							arg = parts[0];
+							longArg = parts[0];
 						}
 						if (parts.Length > 1 && !string.IsNullOrEmpty(parts[1]))
 						{
 							queue = new Queue<string>(queue.Prepend(parts[1]));
 						}
 					}
-					argNames.Add(arg);
+					if (!IsValidArgName(longArg))
+					{
+						throw new FindException($"Invalid option: {longArg}");
+					}
+					argNames.Add(longArg);
 				}
 				else if (arg.Length > 1)
 				{
