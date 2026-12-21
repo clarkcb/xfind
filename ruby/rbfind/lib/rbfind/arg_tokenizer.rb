@@ -79,6 +79,10 @@ module RbFind
         ArgToken.new(arg_name, ArgTokenType::INT, i)
       end
     end
+    def valid_arg_name?(arg_name)
+      @bool_dict.key?(arg_name) || @str_dict.key?(arg_name) || @int_dict.key?(arg_name)
+    end
+
 
     def tokenize_args(args)
       arg_tokens = []
@@ -94,7 +98,12 @@ module RbFind
                 arg_name = kv[0]
                 args.unshift(kv[1])
               end
-              arg_names << arg_name.to_sym
+              arg_sym = arg_name.to_sym
+              if valid_arg_name?(arg_sym)
+                arg_names << arg_sym
+              else
+                raise FindError, "Invalid option: #{arg_name}"
+              end
             else
               raise FindError, "Invalid option: #{arg}"
             end
