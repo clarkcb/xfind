@@ -91,6 +91,10 @@
     setError(error, [NSString stringWithFormat:@"Invalid value for option %@: %@", argName, argVal]);
     return nil;
 }
+- (BOOL) isValidArgName:(NSString*)argName {
+    return self.boolDict[argName] || self.stringDict[argName] || self.intDict[argName];
+}
+
 
 - (NSArray<ArgToken*> *) tokenizeArgs:(NSArray<NSString*> *)args error:(NSError **)error {
     NSMutableArray *argTokens = [[NSMutableArray alloc] init];
@@ -115,7 +119,14 @@
                     if ([parts count] > 1) {
                         argVal = [parts objectAtIndex:1];
                     }
-                    [argNames addObject:arg];
+
+                    if ([self isValidArgName:argName]) {
+                        [argNames addObject:argName];
+                    } else {
+                        setError(error, [NSString stringWithFormat:@"Invalid option: %@", argName]);
+                        return nil;
+                    }
+
                 } else {
                     setError(error, [NSString stringWithFormat:@"Invalid option: %@", arg]);
                     return nil;
