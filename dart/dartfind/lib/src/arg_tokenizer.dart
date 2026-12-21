@@ -97,6 +97,12 @@ class ArgTokenizer {
     }
   }
 
+  bool isValidArgName(String argName) {
+    return boolMap.containsKey(argName) ||
+        stringMap.containsKey(argName) ||
+        intMap.containsKey(argName);
+  }
+
   List<ArgToken> tokenizeArgs(List<String> args) {
     var argTokens = <ArgToken>[];
     var it = args.iterator;
@@ -113,6 +119,9 @@ class ArgTokenizer {
             if (parts.length > 1) {
               argVal = parts.sublist(1).join('=');
             }
+          }
+          if (!isValidArgName(argName)) {
+            throw FindException('Invalid option: $argName');
           }
           argNames.add(argName);
         } else if (arg.length > 1) {
