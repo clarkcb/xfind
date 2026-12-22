@@ -129,7 +129,7 @@ tokenizeArgs argTokenizer arguments = recTokenizeArgs argTokenizer arguments []
               Left e -> Left e
               Right intToken -> recTokenizeArgs argTokenizer (tail args) (tokens ++ [intToken])
             else Left $ "Missing value for option: " ++ arg
-        (_, _) -> Left $ "Invalid option from tokenizeArgs: " ++ arg
+        (_, _) -> Left $ "Invalid option: " ++ arg
     argName :: String -> String
     argName a = takeWhile (/='=') (dropWhile (=='-') a)
     argVal :: String -> String
@@ -159,7 +159,13 @@ tokenizeHashMap argTokenizer hashMap = recTokenizeHashMap (sort (keys hashMap)) 
         String s ->
           if isStringKey key
           then Right [ArgToken {name=key, argType=ArgTokenTypeString, value=TypeB (unpack s)}]
-          else Left $ "Invalid value for option: " ++ key
+          else
+            if isIntKey key
+            then
+              case tokenizeIntArg key (unpack s) of
+                Left e -> Left e
+                Right intToken -> Right [intToken]
+            else Left $ "Invalid value for option " ++ key ++ ": " ++ unpack s
         Array arr ->
           if isStringKey key
           then

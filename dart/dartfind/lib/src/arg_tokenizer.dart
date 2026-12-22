@@ -133,7 +133,7 @@ class ArgTokenizer {
             } else if (intMap.containsKey(arg[i])) {
               argNames.add(intMap[arg[i]]!);
             } else {
-              throw FindException('Invalid option: $arg');
+              throw FindException('Invalid option: ${arg[i]}');
             }
           }
         } else {
@@ -198,6 +198,8 @@ class ArgTokenizer {
       } else if (intMap.containsKey(key)) {
         if (value is int) {
           argTokens.add(ArgToken(key, ArgTokenType.intType, value));
+        } else if (value is String) {
+          argTokens.add(tokenizeIntArg(key, value));
         } else {
           throw FindException('Invalid value for option: $key');
         }

@@ -107,13 +107,13 @@ class ArgTokenizer:
             err = f'Invalid value for option {arg_name}: {arg_val}'
             raise FindException(err)
         return ArgToken(arg_name, ArgTokenType.INT, i)
+
     def is_valid_arg_name(self, arg_name: str) -> bool:
         """Return true if arg_name is valid"""
         return arg_name in self.bool_dict or \
                arg_name in self.str_dict or \
                arg_name in self.int_dict or \
                arg_name in self.date_dict
-
 
     def tokenize_args(self, args: list[str]) -> list[ArgToken]:
         """Tokenize list of args"""
@@ -124,6 +124,7 @@ class ArgTokenizer:
             if arg.startswith('-'):
                 arg_names = []
                 if arg.startswith('--'):
+                    arg_name = arg
                     if len(arg) > 2:
                         arg_name = arg[2:]
                         if '=' in arg_name:
@@ -136,7 +137,7 @@ class ArgTokenizer:
                         else:
                             raise FindException(f'Invalid option: {arg_name}')
                     else:
-                        raise FindException(f'Invalid option: {arg}')
+                        raise FindException(f'Invalid option: {arg_name}')
                 elif len(arg) > 1:
                     for c in arg[1:]:
                         if c in self.bool_dict:

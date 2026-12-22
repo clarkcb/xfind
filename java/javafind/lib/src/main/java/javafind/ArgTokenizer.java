@@ -7,6 +7,7 @@ import org.json.JSONTokener;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.regex.Pattern;
@@ -88,13 +89,13 @@ public class ArgTokenizer {
         }
         return new ArgToken(argName, ArgTokenType.LONG, lng);
     }
+
     private boolean isValidArgName(final String argName) {
         return boolMap.containsKey(argName)
                 || strMap.containsKey(argName)
                 || intMap.containsKey(argName)
                 || longMap.containsKey(argName);
     }
-
 
     public List<ArgToken> tokenizeArgs(final String[] args) throws FindException {
         List<ArgToken> argTokens = new ArrayList<>();
@@ -117,9 +118,9 @@ public class ArgTokenizer {
                         arg = parts[0];
                         var value = parts[1];
                         deque.addFirst(value);
+                    }
                     if (!isValidArgName(arg)) {
                         throw new FindException("Invalid option: " + arg);
-                    }
                     }
                     argNames.add(arg);
                 } else if (arg.length() > 1) {

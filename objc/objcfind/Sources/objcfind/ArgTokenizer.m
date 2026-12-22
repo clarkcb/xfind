@@ -91,10 +91,10 @@
     setError(error, [NSString stringWithFormat:@"Invalid value for option %@: %@", argName, argVal]);
     return nil;
 }
+
 - (BOOL) isValidArgName:(NSString*)argName {
     return self.boolDict[argName] || self.stringDict[argName] || self.intDict[argName];
 }
-
 
 - (NSArray<ArgToken*> *) tokenizeArgs:(NSArray<NSString*> *)args error:(NSError **)error {
     NSMutableArray *argTokens = [[NSMutableArray alloc] init];
@@ -111,10 +111,10 @@
             if ([arg hasPrefix:@"--"]) {
                 if ([arg length] > 2) {
                     // Process long arg
-                    arg = [arg substringFromIndex:2];
-                    NSArray *parts = [arg componentsSeparatedByString:@"="];
+                    NSString *argName = [arg substringFromIndex:2];
+                    NSArray *parts = [argName componentsSeparatedByString:@"="];
                     if ([parts count] > 0) {
-                        arg = [parts objectAtIndex:0];
+                        argName = [parts objectAtIndex:0];
                     }
                     if ([parts count] > 1) {
                         argVal = [parts objectAtIndex:1];
@@ -162,7 +162,7 @@
                             argVal = args[i+1];
                             i++;
                         } else {
-                            setError(error, [NSString stringWithFormat:@"Missing value for option %@: %@", arg, argVal]);
+                            setError(error, [NSString stringWithFormat:@"Missing value for option %@", arg]);
                             return nil;
                         }
                     }

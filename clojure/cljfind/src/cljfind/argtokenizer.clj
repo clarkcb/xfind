@@ -112,7 +112,7 @@
     (tokenize-args this args [] []))
 
   (tokenize-args [this args tokens errs]
-    (if (or (empty? args) (not (empty? errs)))
+    (if (or (not (empty? errs)) (empty? args))
       [tokens errs]
       (let [arg (first args)
             [match-type matches] (get-arg-matches arg)]
@@ -168,7 +168,7 @@
     (tokenize-arg-map this arg-map (sort (keys arg-map)) [] []))
 
   (tokenize-arg-map [this arg-map arg-keys tokens errs]
-    (if (or (empty? arg-keys) (not (empty? errs)))
+    (if (or (not (empty? errs)) (empty? arg-keys))
       [tokens errs]
       (let [k (as-keyword (first arg-keys))
             s (as-string (first arg-keys))
@@ -197,7 +197,12 @@
           :long
           (if (integer? v)
             (tokenize-arg-map this arg-map (rest arg-keys) (conj tokens (->ArgToken k :long v)) errs)
-            (tokenize-arg-map this arg-map [] tokens [(str "Invalid value for option " (name k) ": " v)]))
+            (if (string? v)
+              (let [[lng verr] (get-long-value this (name k) v)]
+                (if (nil? verr)
+                  (tokenize-arg-map this arg-map (rest arg-keys) (conj tokens (->ArgToken k :long lng)) errs)
+                  (tokenize-arg-map this arg-map [] tokens [verr])))
+              (tokenize-arg-map this arg-map [] tokens [(str "Invalid value for option " (name k) ": " v)])))
 
           ;; :unknown
           (tokenize-arg-map this arg-map [] tokens [(str "Invalid option: " (name k))])))))

@@ -329,6 +329,22 @@ public class ArgTokenizer
 				{
 					argTokens.Add(new ArgToken(key, ArgTokenType.Long, jsonNum.GetInt64()));
 				}
+				else if (val is string strVal)
+				{
+					argTokens.Add(TokenizeLongArg(key, strVal));
+				}
+				else if (val is JsonElement { ValueKind: JsonValueKind.String }  jsonString)
+				{
+					var s = jsonString.GetString();
+					if (s is not null)
+					{
+						argTokens.Add(TokenizeLongArg(key, s));
+					}
+					else
+					{
+						throw new FindException($"Invalid value for option {key}: {val}");
+					}
+				}
 				else
 				{
 					throw new FindException($"Invalid value for option {key}: {val}");

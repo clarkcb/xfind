@@ -95,12 +95,12 @@ class ArgTokenizer {
         }
         return new ArgToken($arg_name, ArgTokenType::Int, $i);
     }
+
     private function is_valid_arg_name(string $arg_name): bool {
         return array_key_exists($arg_name, $this->bool_map)
             || array_key_exists($arg_name, $this->str_map)
             || array_key_exists($arg_name, $this->int_map);
     }
-
 
     /**
      * @param string[] $args
@@ -118,10 +118,10 @@ class ArgTokenizer {
                     if ($arg[1] == '-') {
                         # it's a long arg
                         if (strlen($arg) > 2) {
-                            $arg = substr($arg, 2);
-                            if (str_contains($arg, '=')) {
-                                $elems = explode('=', $arg);
-                                $arg = $elems[0];
+                            $long_arg = substr($arg, 2);
+                            if (str_contains($long_arg, '=')) {
+                                $elems = explode('=', $long_arg);
+                                $long_arg = $elems[0];
                                 $arg_value = $elems[1];
                                 array_unshift($args, $arg_value);
                             }

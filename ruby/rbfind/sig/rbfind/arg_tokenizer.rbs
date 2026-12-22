@@ -29,8 +29,8 @@ module RbFind
     def tokenize_size_arg: (Symbol arg_name, String arg_val) -> ArgToken
 
     def tokenize_int_arg: (Symbol arg_name, String arg_val) -> ArgToken
-    def valid_arg_name?: (Symbol arg_name) -> bool
 
+    def valid_arg_name?: (Symbol arg_name) -> bool
 
     def tokenize_args: (Array[String] args) -> Array[ArgToken]
 

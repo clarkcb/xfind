@@ -84,13 +84,13 @@ class ArgTokenizer {
         }
         return new ArgToken(argName, ArgTokenType.LONG, lng)
     }
+
     private boolean isValidArgName(final String argName) {
         return boolMap.containsKey(argName)
                 || strMap.containsKey(argName)
                 || intMap.containsKey(argName)
                 || longMap.containsKey(argName);
     }
-
 
     List<ArgToken> tokenizeArgs(final String[] args) throws FindException {
         List<ArgToken> argTokens = new ArrayList<>()
@@ -113,9 +113,9 @@ class ArgTokenizer {
                         arg = parts[0]
                         var value = parts[1]
                         deque.addFirst(value)
+                    }
                     if (!isValidArgName(arg)) {
                         throw new FindException("Invalid option: " + arg)
-                    }
                     }
                     argNames.add(arg)
                 } else if (arg.length() > 1) {
@@ -131,7 +131,7 @@ class ArgTokenizer {
                         } else if (longMap.containsKey(cs)) {
                             argNames.add(longMap.get(cs))
                         } else {
-                            throw new FindException("Invalid option: -" + c)
+                            throw new FindException("Invalid option: " + c)
                         }
                     }
                 } else {

@@ -84,6 +84,18 @@ func NewArgTokenizer(options []ArgOption) *ArgTokenizer {
 	}
 }
 
+func parseCustomBool(s string) (bool, error) {
+	cleaned := strings.ToLower(strings.TrimSpace(s))
+	switch cleaned {
+	case "yes", "y", "on":
+		return true, nil
+	case "no", "n", "off":
+		return false, nil
+	default:
+		return strconv.ParseBool(cleaned)
+	}
+}
+
 func (at *ArgTokenizer) TokenizeSizeArg(argName string, argVal string) (*ArgToken, error) {
 	if at.NumModifierPattern.MatchString(argVal) {
 		lcArgVal := strings.ToLower(argVal)
@@ -128,6 +140,7 @@ func (at *ArgTokenizer) TokenizeLongArg(argName string, argVal string) (*ArgToke
 	}
 	return &ArgToken{argName, ArgTokenTypeLong, longVal}, nil
 }
+
 func (at *ArgTokenizer) isValidArgName(argName string) bool {
 	isValid := false
 	if _, isBool := at.BoolMap[argName]; isBool {
@@ -143,7 +156,6 @@ func (at *ArgTokenizer) isValidArgName(argName string) bool {
 	}
 	return isValid
 }
-
 
 func (at *ArgTokenizer) TokenizeArgs(args []string) ([]*ArgToken, error) {
 	var argTokens []*ArgToken
@@ -249,6 +261,12 @@ func (at *ArgTokenizer) tokenizeArgMap(argMap ArgMap) ([]*ArgToken, error) {
 			switch v := v.(type) {
 			case bool:
 				argTokens = append(argTokens, &ArgToken{bName, ArgTokenTypeBool, v})
+			case string:
+				boolVal, err := parseCustomBool(v)
+				if err != nil {
+					return nil, fmt.Errorf("Invalid value for option %s: %s", k, v)
+				}
+				argTokens = append(argTokens, &ArgToken{bName, ArgTokenTypeBool, boolVal})
 			default:
 				return nil, fmt.Errorf("Invalid value for option %v: %v", k, v)
 			}
@@ -277,6 +295,12 @@ func (at *ArgTokenizer) tokenizeArgMap(argMap ArgMap) ([]*ArgToken, error) {
 				argTokens = append(argTokens, &ArgToken{iName, ArgTokenTypeInt, v})
 			case float32, float64:
 				argTokens = append(argTokens, &ArgToken{iName, ArgTokenTypeInt, int(v.(float64))})
+			case string:
+				intVal, err := strconv.Atoi(v)
+				if err != nil {
+					return nil, fmt.Errorf("Invalid value for option %s: %s", k, v)
+				}
+				argTokens = append(argTokens, &ArgToken{iName, ArgTokenTypeInt, intVal})
 			default:
 				Log(fmt.Sprintf("k: %v", k))
 				Log(fmt.Sprintf("reflect.TypeOf(v).Kind(): %v", reflect.TypeOf(v).Kind()))
@@ -288,6 +312,12 @@ func (at *ArgTokenizer) tokenizeArgMap(argMap ArgMap) ([]*ArgToken, error) {
 				argTokens = append(argTokens, &ArgToken{lName, ArgTokenTypeLong, v})
 			case float32, float64:
 				argTokens = append(argTokens, &ArgToken{lName, ArgTokenTypeLong, int64(v.(float64))})
+			case string:
+				lngToken, err := at.TokenizeLongArg(k, v)
+				if err != nil {
+					return nil, fmt.Errorf("Invalid value for option %s: %s", k, v)
+				}
+				argTokens = append(argTokens, lngToken)
 			default:
 				Log(fmt.Sprintf("k: %v", k))
 				Log(fmt.Sprintf("reflect.TypeOf(v).Kind(): %v", reflect.TypeOf(v).Kind()))

@@ -273,6 +273,11 @@ error_t tokenize_json_obj(const cJSON *settings_json, Options *options, ArgToken
             if (cJSON_IsNumber(setting_json)) {
                 ArgToken *a = new_long_arg_token(setting_json->string, setting_json->valueint);
                 add_arg_token_to_arg_token_node(a, arg_token_node);
+            } else if (cJSON_IsString(setting_json) && setting_json->valuestring != NULL) {
+                const error_t err = tokenize_size_arg(setting_json->string, setting_json->valuestring, options, arg_token_node);
+                if (err != E_OK) {
+                    return err;
+                }
             } else {
                 return E_INVALID_ARG_FOR_OPTION;
             }

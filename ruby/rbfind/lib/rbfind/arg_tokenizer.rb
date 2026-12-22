@@ -79,10 +79,10 @@ module RbFind
         ArgToken.new(arg_name, ArgTokenType::INT, i)
       end
     end
+
     def valid_arg_name?(arg_name)
       @bool_dict.key?(arg_name) || @str_dict.key?(arg_name) || @int_dict.key?(arg_name)
     end
-
 
     def tokenize_args(args)
       arg_tokens = []

@@ -81,13 +81,13 @@ sub tokenize_int_arg {
     }
     return ($arg_token, $err);
 }
+
 sub is_valid_arg_name {
     my ($self, $arg_name) = @_;
     return (exists $self->{bool_hash}->{$arg_name})
         || (exists $self->{str_hash}->{$arg_name})
         || (exists $self->{int_hash}->{$arg_name});
 }
-
 
 sub tokenize_args {
     my ($self, $args) = @_;
@@ -99,10 +99,11 @@ sub tokenize_args {
             my @arg_names;
             if ($arg =~ /^\-{2}/) {
                 if (length($arg) > 2) {
-                    $arg =~ s/^\-+//;
-                    if ($arg =~ /\=/) {
-                        my @elems = split('=', $arg);
-                        $arg = $elems[0];
+                    my $long_arg = $arg;
+                    $long_arg =~ s/^\-+//;
+                    if ($long_arg =~ /\=/) {
+                        my @elems = split('=', $long_arg);
+                        $long_arg = $elems[0];
                         unshift(@$args, $elems[1]);
                     }
                     if ($self->is_valid_arg_name($long_arg)) {

@@ -86,10 +86,10 @@ class ArgTokenizer {
     }
     return { err, argToken };
   }
+
   isValidArgName(argName) {
     return this.boolMap[argName] || this.strMap[argName] || this.intMap[argName];
   }
-
 
   tokenizeArgs(args) {
     let err = null;
@@ -105,11 +105,11 @@ class ArgTokenizer {
         if (arg.length > 1) {
           if (arg.charAt(1) === '-') {
             if (arg.length > 2) {
-              arg = arg.substring(2);
-              if (arg.indexOf('=') > -1) {
-                let parts = arg.split('=');
+              let longArg = arg.substring(2);
+              if (longArg.indexOf('=') > -1) {
+                let parts = longArg.split('=');
                 if (parts.length > 0) {
-                  arg = parts[0];
+                  longArg = parts[0];
                 }
                 if (parts.length > 1) {
                   args.unshift(parts[1]);

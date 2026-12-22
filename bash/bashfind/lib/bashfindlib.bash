@@ -32,8 +32,8 @@ fi
 
 BASHFIND_PATH="$XFIND_PATH/bash/bashfind"
 SHARED_PATH="$XFIND_PATH/shared"
-FILE_TYPES_PATH="$XFIND_PATH/shared/filetypes.json"
-FIND_OPTIONS_PATH="$XFIND_PATH/shared/findoptions.json"
+FILE_TYPES_PATH="$SHARED_PATH/filetypes.json"
+FIND_OPTIONS_PATH="$SHARED_PATH/findoptions.json"
 DEFAULT_FIND_SETTINGS_PATH="$XFIND_CONFIG_DIR/settings.json"
 
 # this will be contain the contents of FIND_OPTIONS_PATH if needed
@@ -1812,7 +1812,7 @@ update_settings_from_args () {
                 arg=${arg:1}
                 if [ ${#arg} -eq 1 ]
                 then
-                    exit_with_error "Invalid option: ${arg:2}"
+                    exit_with_error "Invalid option: ${arg}"
                 fi
                 SHORT_ARGS=()
                 while [ ${#arg} -gt 0 ]
@@ -1932,7 +1932,18 @@ update_settings_from_json () {
             else
                 if [ "$arg_type" == "num" ]
                 then
-                    if [[ -n "$v" ]] && [[ -z "${v//[0-9]}" ]]
+                    if [ "$k" == "maxsize" ] || [ "$k" == "minsize" ]
+                    then
+                        is_valid_size "$v"
+                        if [ $? == 0 ]
+                        then
+                            exit_with_error "Invalid value for option: $k"
+                        fi
+                        size=$(get_size "$v")
+                        other_args+=("--$k")
+                        other_args+=("$size")
+
+                    elif [[ -n "$v" ]] && [[ -z "${v//[0-9]}" ]]
                     then
                         other_args+=("--$k")
                         other_args+=("$v")

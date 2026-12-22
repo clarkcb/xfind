@@ -205,21 +205,21 @@ namespace cppfind {
         // Sort the names - produces consistent behavior across versions
         std::ranges::sort(names);
 
-        // Iterate through names and values, validating values and applying to settings
-        for (rapidjson::Value::ConstMemberIterator it=document.MemberBegin(); it != document.MemberEnd(); ++it) {
-            if (std::string name = it->name.GetString(); m_bool_map.contains(name)) {
-                if (it->value.IsBool()) {
-                    arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_BOOL, it->value.GetBool());
+        for (const auto& name : names) {
+            rapidjson::Value& v = document[name.c_str()];
+            if (m_bool_map.contains(name)) {
+                if (v.IsBool()) {
+                    arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_BOOL, v.GetBool());
                 } else {
                     std::string msg{"Invalid value for option: " + name};
                     throw FindException(msg);
                 }
             } else if (m_str_map.contains(name)) {
-                if (it->value.IsString()) {
-                    auto s = std::string(it->value.GetString());
+                if (v.IsString()) {
+                    auto s = std::string(v.GetString());
                     arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_STR, s);
-                } else if (it->value.IsArray()) {
-                    const auto& arr = it->value.GetArray();
+                } else if (v.IsArray()) {
+                    const auto& arr = v.GetArray();
                     for (rapidjson::SizeType i = 0; i < arr.Size(); ++i) {
                         if (arr[i].IsString()) {
                             auto s = std::string(arr[i].GetString());
@@ -234,16 +234,16 @@ namespace cppfind {
                     throw FindException(msg);
                 }
             } else if (m_int_map.contains(name)) {
-                if (it->value.IsInt()) {
-                    arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_INT, it->value.GetInt());
-                } else if (it->value.IsUint()) {
-                    arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_INT, it->value.GetUint());
-                } else if (it->value.IsInt64()) {
-                    const auto l = it->value.GetInt64();
+                if (v.IsInt()) {
+                    arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_INT, v.GetInt());
+                } else if (v.IsUint()) {
+                    arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_INT, v.GetUint());
+                } else if (v.IsInt64()) {
+                    const auto l = v.GetInt64();
                     const int i = 0 + l;
                     arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_INT, i);
-                } else if (it->value.IsUint64()) {
-                    const auto l = it->value.GetUint64();
+                } else if (v.IsUint64()) {
+                    const auto l = v.GetUint64();
                     const int i = 0 + l;
                     arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_INT, i);
                 } else {
@@ -251,18 +251,21 @@ namespace cppfind {
                     throw FindException(msg);
                 }
             } else if (m_long_map.contains(name)) {
-                if (it->value.IsInt()) {
-                    const auto i = it->value.GetInt();
+                if (v.IsInt()) {
+                    const auto i = v.GetInt();
                     const long l = 0 + i;
                     arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_LONG, l);
-                } else if (it->value.IsUint()) {
-                    const auto i = it->value.GetUint();
+                } else if (v.IsUint()) {
+                    const auto i = v.GetUint();
                     const long l = 0 + i;
                     arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_LONG, l);
-                } else if (it->value.IsInt64()) {
-                    arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_LONG, it->value.GetInt64());
-                } else if (it->value.IsUint64()) {
-                    arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_LONG, it->value.GetUint64());
+                } else if (v.IsInt64()) {
+                    arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_LONG, v.GetInt64());
+                } else if (v.IsUint64()) {
+                    arg_tokens.emplace_back(name, ARG_TOKEN_TYPE_LONG, v.GetUint64());
+                } else if (v.IsString()) {
+                    auto long_token = tokenize_long_arg(name, v.GetString());
+                    arg_tokens.push_back(long_token);
                 } else {
                     std::string msg{"Invalid value for option: " + name};
                     throw FindException(msg);

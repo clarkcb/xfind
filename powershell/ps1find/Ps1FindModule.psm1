@@ -674,13 +674,13 @@ class ArgTokenizer {
         } else {
             throw "Invalid value for option ${argName}: $argVal"
         }
+    }
     
     [bool]IsValidArgName([string]$argName) {
         return $this.BoolMap.ContainsKey($argName) -or
             $this.StrMap.ContainsKey($argName) -or
             $this.IntMap.ContainsKey($argName) -or
             $this.LongMap.ContainsKey($argName)
-    }
     }
 
     [ArgToken[]]TokenizeArgs([string[]]$argList) {
@@ -693,11 +693,11 @@ class ArgTokenizer {
                 [string]$argVal = ''
 
                 if ($arg.StartsWith('--')) {
-                    $arg = $arg.Substring(2)
-                    if ($arg.Contains('=')) {
-                        $parts = $arg -split '='
+                    $longArg = $arg.Substring(2)
+                    if ($longArg.Contains('=')) {
+                        $parts = $longArg -split '='
                         if ($parts.Length -gt 0) {
-                            $arg = $parts[0]
+                            $longArg = $parts[0]
                         }
                         if ($parts.Length -gt 1) {
                             $argVal = $parts[1]
@@ -720,6 +720,8 @@ class ArgTokenizer {
                             $argNames += $this.IntMap[$c]
                         } elseif ($this.LongMap.ContainsKey($c)) {
                             $argNames += $this.LongMap[$c]
+                        } else {
+                            throw "Invalid option: $c"
                         }
                     }
                 }

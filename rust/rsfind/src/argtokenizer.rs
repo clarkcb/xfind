@@ -132,6 +132,7 @@ impl ArgTokenizer {
             }
         }
     }
+
     fn is_valid_arg_name(&self, arg_name: &str) -> bool {
         self.bool_map.contains_key(arg_name)
             || self.string_map.contains_key(arg_name)
@@ -139,7 +140,6 @@ impl ArgTokenizer {
             || self.long_map.contains_key(arg_name)
             || arg_name == "settings-file"
     }
-
 
     fn rec_tokenize_args(&self, mut args: Iter<String>, mut arg_tokens: Vec<ArgToken>) -> Result<Vec<ArgToken>, FindError> {
         match args.next() {
@@ -184,21 +184,18 @@ impl ArgTokenizer {
                                         format!("Invalid option: {}", &long_arg).as_str(),
                                     ))
                                 }
-                            } else if long_arg == "settings-file" {
-                                arg_tokens.push(ArgToken::String { name: long_arg.into(), value: arg_val.into() });
-                                self.rec_tokenize_args(args, arg_tokens)
-                            } else {
+                            }
+                            None => {
                                 Err(FindError::new(
-                                    format!("Invalid option: {}", &long_arg).as_str(),
+                                    format!("Missing value for option {}", &long_arg).as_str(),
                                 ))
                             }
                         }
-                        None => {
-                            Err(FindError::new(
-                                format!("Missing value for option {}", &next_arg).as_str(),
-                            ))
-                        }
                     }
+                } else {
+                    Err(FindError::new(
+                        format!("Invalid option: {}", &long_arg).as_str(),
+                    ))
                 }
             },
             Some(next_arg) if SHORT_ARGS_REGEX.is_match(&next_arg) => {
@@ -289,6 +286,14 @@ impl ArgTokenizer {
             if value.is_number() {
                 let l = value.as_i64().unwrap();
                 arg_tokens.push(ArgToken::Long { name: name.into(), value: l });
+            } else if value.is_string() {
+                let s = value.as_str().unwrap();
+                match self.tokenize_long_arg(name, s) {
+                    Ok(arg_token) => {
+                        arg_tokens.push(arg_token);
+                    },
+                    Err(error) => return Err(FindError::new(&error.to_string())),
+                }
             } else {
                 return Err(FindError::new(&format!("Invalid value for option {}: {}", name, value)));
             }

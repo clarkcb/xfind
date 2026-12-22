@@ -90,6 +90,7 @@ public class ArgTokenizer {
         } else {
             throw FindError(msg: "Invalid value for option \(argName): \(argVal)")
         }
+    }
     
     private func isValidArgName(_ argName: String) -> Bool {
         boolDict.index(forKey: argName) != nil
@@ -97,7 +98,6 @@ public class ArgTokenizer {
         || intDict.index(forKey: argName) != nil
         || longDict.index(forKey: argName) != nil
         || argName == "settings-file"
-    }
     }
 
     public func tokenizeArgs(_ args: [String]) throws -> [ArgToken] {
@@ -112,11 +112,11 @@ public class ArgTokenizer {
                 if arg.hasPrefix("--") {
                     if arg.count > 2 {
                         // Process long arg
-                        arg = String(arg[arg.index(arg.startIndex, offsetBy: 2)...])
-                        if arg.contains("=") {
-                            let parts = arg.split(separator: "=")
+                        var argName = String(arg[arg.index(arg.startIndex, offsetBy: 2)...])
+                        if argName.contains("=") {
+                            let parts = argName.split(separator: "=")
                             if parts.count > 0 {
-                                arg = String(parts[0])
+                                argName = String(parts[0])
                             }
                             if parts.count > 1 {
                                 argVal = String(parts[1])
@@ -212,6 +212,9 @@ public class ArgTokenizer {
                 let value = argMap[key]
                 if let intVal = value as? Int32 {
                     argTokens.append(ArgToken(name: key, type: ArgTokenType.int, value: intVal))
+                } else if let string = value as? String {
+                    let intVal = Int32(string) ?? 0
+                    argTokens.append(ArgToken(name: key, type: ArgTokenType.int, value: intVal))
                 } else {
                     throw FindError(msg: "Invalid value for option \(key): \(value)")
                 }
@@ -219,6 +222,8 @@ public class ArgTokenizer {
                 let value = argMap[key]
                 if let longVal = value as? UInt64 {
                     argTokens.append(ArgToken(name: key, type: ArgTokenType.long, value: longVal))
+                } else if let string = value as? String {
+                    try argTokens.append(tokenizeLongArg(key, string))
                 } else {
                     throw FindError(msg: "Invalid value for option \(key): \(value)")
                 }

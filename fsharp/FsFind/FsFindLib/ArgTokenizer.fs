@@ -117,7 +117,7 @@ type ArgTokenizer (options: Option list) =
                     elif strMap.ContainsKey(longArg) || intMap.ContainsKey(longArg) || longMap.ContainsKey(longArg) || longArg.Equals("settings-file") then
                         match tail with
                         | [] ->
-                            Error $"Missing value for option {longArg}"
+                            Error $"Missing value for option {head}"
                         | aHead :: aTail ->
                             if strMap.ContainsKey(longArg) then
                                 recTokenizeArgs aTail (List.append argTokens [{ Name=longArg; Type=ArgTokenType.Str; Value=aHead }])
@@ -159,16 +159,25 @@ type ArgTokenizer (options: Option list) =
 
     member this.TokenizeJsonElem (name : string) (jsonElem : JsonElement) : Result<ArgToken list, string> =
         if jsonElem.ValueKind = JsonValueKind.False || jsonElem.ValueKind = JsonValueKind.True then
-            let b = jsonElem.GetBoolean()
-            Ok [{ Name=name; Type=ArgTokenType.Bool; Value=b }]
+            if boolMap.ContainsKey(name) then
+                let b = jsonElem.GetBoolean()
+                Ok [{ Name=name; Type=ArgTokenType.Bool; Value=b }]
+            else
+                Error $"Invalid value for option {name}: {jsonElem}"
         elif jsonElem.ValueKind = JsonValueKind.String then
             let s = jsonElem.GetString()
             if s = null then
                 Error $"Invalid value for option {name}: {jsonElem}"
             elif s = "settings-file" then
                 this.TokenizeFile s
-            else
+            elif strMap.ContainsKey(name) then
                 Ok [{ Name=name; Type=ArgTokenType.Str; Value=s }]
+            elif longMap.ContainsKey(name) then
+                match this.TokenizeLongArg name s with
+                | Ok lngToken -> Ok [lngToken]
+                | Error e -> Error e
+            else
+                Error $"Invalid value for option {name}: {jsonElem}"
         elif jsonElem.ValueKind = JsonValueKind.Array then
             let rec recTokenizeJsonElems (elems : JsonElement list) (argTokens : ArgToken list) : Result<ArgToken list, string> =
                 match elems with
@@ -186,9 +195,17 @@ type ArgTokenizer (options: Option list) =
             let elems = jsonElem.EnumerateArray() |> List.ofSeq
             recTokenizeJsonElems elems []
         elif jsonElem.ValueKind = JsonValueKind.Number then
-            let i = jsonElem.GetInt32()
-            Ok [{ Name=name; Type=ArgTokenType.Int; Value=i }]
-        else Error $"Invalid value for option {name}: {jsonElem}"
+            if intMap.ContainsKey(name) then
+                let i = jsonElem.GetInt32()
+                Ok [{ Name=name; Type=ArgTokenType.Int; Value=i }]
+            elif longMap.ContainsKey(name) then
+                let lng = jsonElem.GetInt64()
+                Ok [{ Name=name; Type=ArgTokenType.Long; Value=lng }]
+            else
+                Error $"Invalid value for option {name}: {jsonElem}"
+        else
+            Error $"Invalid value for option {name}: {jsonElem}"
+
 
     member this.TokenizeDictionary (dictionary : Dictionary<string, obj>) : Result<ArgToken list, string> =
         let rec recTokenizeDictionary (keys : string list) (dict : Dictionary<string, obj>) (argTokens : ArgToken list) : Result<ArgToken list, string> =
@@ -201,26 +218,43 @@ type ArgTokenizer (options: Option list) =
                     | Ok jsonElemTokens -> recTokenizeDictionary tail dict (List.append argTokens jsonElemTokens)
                     | Error e -> Error e
                 | :? Boolean as b ->
-                    recTokenizeDictionary tail dict (List.append argTokens [{ Name=k; Type=ArgTokenType.Bool; Value=b }])
+                    if boolMap.ContainsKey(k) then
+                        recTokenizeDictionary tail dict (List.append argTokens [{ Name=k; Type=ArgTokenType.Bool; Value=b }])
+                    else
+                        Error $"Invalid value for option {k}: {dict[k]}"
                 | :? string as s ->
                     if k = "settings-file" then
                         match this.TokenizeFile s with
                         | Ok settingsFileTokens -> recTokenizeDictionary tail dict (List.append argTokens settingsFileTokens)
                         | Error e -> Error e
-                    else
+                    elif strMap.ContainsKey(k) then
                         recTokenizeDictionary tail dict (List.append argTokens [{ Name=k; Type=ArgTokenType.Str; Value=s }])
+                    elif longMap.ContainsKey(k) then
+                        match this.TokenizeLongArg k s with
+                        | Ok lngToken -> recTokenizeDictionary tail dict (List.append argTokens [lngToken])
+                        | Error e -> Error e
+                    else
+                        Error $"Invalid value for option {k}: {dict[k]}"
                 | :? (string list) as strings ->
                     if k = "settings-file" then
                         match this.TokenizeFiles strings with
                         | Ok settingsFilesTokens -> recTokenizeDictionary tail dict (List.append argTokens settingsFilesTokens)
                         | Error e -> Error e
-                    else
+                    elif strMap.ContainsKey(k) then
                         let newTokens = [ for s in strings do yield { Name=k; Type=ArgTokenType.Str; Value=s } ]
                         recTokenizeDictionary tail dict (List.append argTokens newTokens)
+                    else
+                        Error $"Invalid value for option {k}: {dict[k]}"
                 | :? int as i ->
-                    recTokenizeDictionary tail dict (List.append argTokens [{ Name=k; Type=ArgTokenType.Int; Value=i }])
+                    if intMap.ContainsKey(k) then
+                        recTokenizeDictionary tail dict (List.append argTokens [{ Name=k; Type=ArgTokenType.Int; Value=i }])
+                    else
+                        Error $"Invalid value for option {k}: {dict[k]}"
                 | :? int64 as lng ->
-                    recTokenizeDictionary tail dict (List.append argTokens [{ Name=k; Type=ArgTokenType.Long; Value=lng }])
+                    if longMap.ContainsKey(k) then
+                        recTokenizeDictionary tail dict (List.append argTokens [{ Name=k; Type=ArgTokenType.Long; Value=lng }])
+                    else
+                        Error $"Invalid value for option {k}: {dict[k]}"
                 | _ -> Error $"Invalid value for option {k}: {dict[k]}"
 
         // keys are sorted so that output is consistent across all versions
