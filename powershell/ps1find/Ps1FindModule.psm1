@@ -19,13 +19,13 @@ if ((Test-Path Env:XFIND_CONFIG_DIR) -and -not [string]::IsNullOrEmpty($env:XFIN
     $xFindConfigDir = Join-Path -Path $env:XDG_CONFIG_HOME -ChildPath 'xfind'
 }
 $xfindPath = Join-Path -Path $HOME -ChildPath 'src' -AdditionalChildPath 'xfind'
-if (Test-Path env:XFIND_PATH) {
+if (Test-Path Env:XFIND_PATH) {
     $xfindPath = $env:XFIND_PATH
 }
 $sharedPath = Join-Path -Path $xfindPath -ChildPath 'shared'
 $fileTypesPath = Join-Path -Path $sharedPath -ChildPath 'filetypes.json'
 $findOptionsPath = Join-Path -Path $sharedPath -ChildPath 'findoptions.json'
-$defaultFindSettingsPath = Join-Path $xFindConfigDir 'settings.json'
+$defaultFindSettingsPath = Join-Path -Path $xFindConfigDir -ChildPath 'settings.json'
 #endregion
 
 
@@ -1371,20 +1371,20 @@ class FileResultSorter
 
     [Hashtable[]]GetOrderByPath() {
         return @(
-            @{ Expression = { $_.File.DirectoryName } },
-            @{ Expression = { $_.File.Name } }
+            @{ Expression = { ($_.FilePath | Split-Path -Parent) } },
+            @{ Expression = { ($_.FilePath | Split-Path -Leaf) } }
         );
     }
 
     [Hashtable[]]GetOrderByName() {
         return @(
-            @{ Expression = { $_.File.Name } },
-            @{ Expression = { $_.File.DirectoryName } }
+            @{ Expression = { ($_.FilePath | Split-Path -Leaf) } },
+            @{ Expression = { ($_.FilePath | Split-Path -Parent) } }
         );
     }
 
     [Hashtable[]]GetOrderBySize() {
-        return @( @{ Expression = { $_.File.Length } } ) + $this.GetOrderByPath()
+        return @( @{ Expression = { $_.Size } } ) + $this.GetOrderByPath()
     }
 
     [Hashtable[]]GetOrderByType() {
@@ -1392,7 +1392,7 @@ class FileResultSorter
     }
 
     [Hashtable[]]GetOrderByLastMod() {
-        return @( @{ Expression = { $_.File.LastWriteTimeUtc } } ) + $this.GetOrderByPath()
+        return @( @{ Expression = { $_.LastMod } } ) + $this.GetOrderByPath()
     }
 
     [FileResult[]]Sort([FileResult[]]$fileResults) {

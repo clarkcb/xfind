@@ -618,3 +618,174 @@ Describe -tag "Finder" -name "test_follow_symlinks_no_follow_symlinks" {
     }
 }
 #endregion
+
+
+#region FileResultSorter
+Describe -tag "FileResultSorter" -name "test_sort_file_results_by_path_ascending" {
+    It "sorts in ascending order by path" {
+        $config = [FindConfig]::new()
+        $settings = [FindSettings]::new()
+        $settings.InFileTypes = @([FileType]::Code)
+        $settings.MaxDepth = 1
+        $scriptsPath = Join-Path -Path "$env:XFIND_PATH" -ChildPath 'scripts'
+        $settings.Paths += @($scriptsPath)
+        $settings.SortBy = [SortBy]::FilePath
+        $settings.SortDescending = $false
+        $finder = [Finder]::new($config, $settings)
+        $fileResults = $finder.Find()
+        $fileResults.Count | Should -BeGreaterThan 1
+
+        $fileResultSorter = [FileResultSorter]::new($settings)
+        $sorted = $fileResultSorter.Sort($fileResults)
+
+        #Write-Host "sorted: $sorted"
+
+        for ($i = 0; $i -lt $sorted.Count - 1; $i++) {
+            $path1 = $sorted[$i].FilePath
+            $path2 = $sorted[$i + 1].FilePath
+            #Write-Host "Comparing $path1 and $path2"
+            $path1 | Should -BeLessOrEqual $path2
+        }
+    }
+}
+
+Describe -tag "FileResultSorter" -name "test_sort_file_results_by_path_descending" {
+    It "sorts in descending order by path" {
+        $config = [FindConfig]::new()
+        $settings = [FindSettings]::new()
+        $settings.InFileTypes = @([FileType]::Code)
+        $settings.MaxDepth = 1
+        $scriptsPath = Join-Path -Path "$env:XFIND_PATH" -ChildPath 'scripts'
+        $settings.Paths += @($scriptsPath)
+        $settings.SortBy = [SortBy]::FilePath
+        $settings.SortDescending = $true
+        $finder = [Finder]::new($config, $settings)
+        $fileResults = $finder.Find()
+        $fileResults.Count | Should -BeGreaterThan 1
+
+        $fileResultSorter = [FileResultSorter]::new($settings)
+        $sorted = $fileResultSorter.Sort($fileResults)
+
+        #Write-Host "sorted: $sorted"
+
+        for ($i = 0; $i -lt $sorted.Count - 1; $i++) {
+            $path1 = $sorted[$i].FilePath
+            $path2 = $sorted[$i + 1].FilePath
+            #Write-Host "Comparing $path1 and $path2"
+            $path1 | Should -BeGreaterOrEqual $path2
+        }
+    }
+}
+
+Describe -tag "FileResultSorter" -name "test_sort_file_results_by_name_ascending" {
+    It "sorts in ascending order by name" {
+        $config = [FindConfig]::new()
+        $settings = [FindSettings]::new()
+        $settings.InFileTypes = @([FileType]::Code)
+        $settings.MaxDepth = 1
+        $scriptsPath = Join-Path -Path "$env:XFIND_PATH" -ChildPath 'scripts'
+        $settings.Paths += @($scriptsPath)
+        $settings.SortBy = [SortBy]::FileName
+        $settings.SortDescending = $false
+        $finder = [Finder]::new($config, $settings)
+        $fileResults = $finder.Find()
+        $fileResults.Count | Should -BeGreaterThan 1
+
+        $fileResultSorter = [FileResultSorter]::new($settings)
+        $sorted = $fileResultSorter.Sort($fileResults)
+
+        #Write-Host "sorted: $sorted"
+
+        for ($i = 0; $i -lt $sorted.Count - 1; $i++) {
+            $name1 = Split-Path -Path $sorted[$i].FilePath -Leaf
+            $name2 = Split-Path -Path $sorted[$i + 1].FilePath -Leaf
+            #Write-Host "Comparing $name1 and $name2"
+            $name1 | Should -BeLessOrEqual $name2
+        }
+    }
+}
+
+Describe -tag "FileResultSorter" -name "test_sort_file_results_by_name_descending" {
+    It "sorts in descending order by name" {
+        $config = [FindConfig]::new()
+        $settings = [FindSettings]::new()
+        $settings.InFileTypes = @([FileType]::Code)
+        $settings.MaxDepth = 1
+        $scriptsPath = Join-Path -Path "$env:XFIND_PATH" -ChildPath 'scripts'
+        $settings.Paths += @($scriptsPath)
+        $settings.SortBy = [SortBy]::FileName
+        $settings.SortDescending = $true
+        $finder = [Finder]::new($config, $settings)
+        $fileResults = $finder.Find()
+        $fileResults.Count | Should -BeGreaterThan 1
+
+        $fileResultSorter = [FileResultSorter]::new($settings)
+        $sorted = $fileResultSorter.Sort($fileResults)
+
+        #Write-Host "sorted: $sorted"
+
+        for ($i = 0; $i -lt $sorted.Count - 1; $i++) {
+            $name1 = Split-Path -Path $sorted[$i].FilePath -Leaf
+            $name2 = Split-Path -Path $sorted[$i + 1].FilePath -Leaf
+            #Write-Host "Comparing $name1 and $name2"
+            $name1 | Should -BeGreaterOrEqual $name2
+        }
+    }
+
+    Describe -tag "FileResultSorter" -name "test_sort_file_results_by_size_ascending" {
+        It "sorts in ascending order by size" {
+            $config = [FindConfig]::new()
+            $settings = [FindSettings]::new()
+            $settings.InFileTypes = @([FileType]::Code)
+            $settings.MaxDepth = 1
+            $scriptsPath = Join-Path -Path "$env:XFIND_PATH" -ChildPath 'scripts'
+            $settings.Paths += @($scriptsPath)
+            $settings.SortBy = [SortBy]::FileSize
+            $settings.SortDescending = $false
+            $finder = [Finder]::new($config, $settings)
+            $fileResults = $finder.Find()
+            $fileResults.Count | Should -BeGreaterThan 1
+
+            $fileResultSorter = [FileResultSorter]::new($settings)
+            $sorted = $fileResultSorter.Sort($fileResults)
+
+            #Write-Host "sorted: $sorted"
+
+            for ($i = 0; $i -lt $sorted.Count - 1; $i++) {
+                $size1 = $sorted[$i].Size
+                $size2 = $sorted[$i + 1].Size
+                #Write-Host "Comparing $size1 and $size2"
+                $size1 | Should -BeLessOrEqual $size2
+            }
+        }
+    }
+
+    Describe -tag "FileResultSorter" -name "test_sort_file_results_by_size_descending" {
+        It "sorts in descending order by size" {
+            $config = [FindConfig]::new()
+            $settings = [FindSettings]::new()
+            $settings.InFileTypes = @([FileType]::Code)
+            $settings.MaxDepth = 1
+            $scriptsPath = Join-Path -Path "$env:XFIND_PATH" -ChildPath 'scripts'
+            $settings.Paths += @($scriptsPath)
+            $settings.SortBy = [SortBy]::FileSize
+            $settings.SortDescending = $true
+            $finder = [Finder]::new($config, $settings)
+            $fileResults = $finder.Find()
+            $fileResults.Count | Should -BeGreaterThan 1
+
+            $fileResultSorter = [FileResultSorter]::new($settings)
+            $sorted = $fileResultSorter.Sort($fileResults)
+
+            #Write-Host "sorted: $sorted"
+
+            for ($i = 0; $i -lt $sorted.Count - 1; $i++) {
+                $size1 = $sorted[$i].Size
+                $size2 = $sorted[$i + 1].Size
+                #Write-Host "Comparing $size1 and $size2"
+                $size1 | Should -BeGreaterOrEqual $size2
+            }
+        }
+    }
+}
+#endregion
