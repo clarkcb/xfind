@@ -224,6 +224,13 @@ def main():
 
     if parsed_args.scenarios_files:
         scenarios_files = fix_arg_list(parsed_args.scenarios_files)
+        sf = []
+        for f in scenarios_files:
+            if ',' in f:
+                sf.extend(f.split(','))
+            else:
+                sf.append(f)
+        scenarios_files = sf
 
     print(f'debug: {debug}')
     print(f'exit_on_diff: {exit_on_diff}')

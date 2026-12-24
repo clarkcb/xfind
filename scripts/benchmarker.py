@@ -283,6 +283,7 @@ class Benchmarker(object):
         self.exit_on_diff = True
         self.exit_on_sort_diff = True
         self.ignore_blank_lines = True
+        self.sort_lines = False
         self.scenario_diff_dict = {}
         self.include_groups = []
         self.include_scenarios = []
@@ -369,7 +370,10 @@ class Benchmarker(object):
                 # print(f'args: {args}')
                 if 'common_args' in s:
                     for ca in s['common_args']:
-                        args.extend(scenarios_dict['ref'][ca])
+                        if isinstance(scenarios_dict['ref'][ca], list):
+                            args.extend(scenarios_dict['ref'][ca])
+                        else:
+                            args.append(scenarios_dict['ref'][ca])
                 env_vars = []
                 if 'env_vars' in s:
                     env_vars = s['env_vars']
@@ -613,6 +617,8 @@ class Benchmarker(object):
 
     def compare_outputs(self, s: Scenario, sn: int, xsearch_output: dict[str, list[str]]) -> bool:
         non_matching = non_matching_outputs(xsearch_output,
+                                            sort_lines=self.sort_lines,
+                                            skip_blanks=self.ignore_blank_lines,
                                             case_insensitive_cmp=s.case_insensitive_cmp,
                                             ignore_error_line=s.ignore_error_line)
         if non_matching:
