@@ -346,13 +346,20 @@ class Finder {
     for (var entry in entries) {
       var linkIsDir = false;
       var linkIsFile = false;
-      // TODO: I think this is supposed to mean followSymlinks == false?
+      // You will only see links if followSymlinks == false
       if (entry is Link) {
-        var resolvedPath = entry.resolveSymbolicLinksSync();
-        if (resolvedPath is Directory) {
-          linkIsDir = true;
-        } else if (resolvedPath is File) {
-          linkIsFile = true;
+        try {
+          var resolvedPath = entry.resolveSymbolicLinksSync();
+          if (resolvedPath is Directory) {
+            linkIsDir = true;
+          } else if (resolvedPath is File) {
+            linkIsFile = true;
+          }
+        } catch (e) {
+          // Probably a broken symlink, log if verbose is true, otherwise ignore
+          if (settings.verbose) {
+            logError(e.toString());
+          }
         }
       }
       if ((entry is Directory || linkIsDir) &&
