@@ -205,11 +205,16 @@ defmodule ExFind.FindOptions do
             cond do
               Map.has_key?(str_arg_action_map, k) ->
                 update_settings_from_tokens!(find_options, Map.get(str_arg_action_map, k).(v, settings), ts)
+              k == :maxsize || k == :minsize ->
+                case ArgTokenizer.parse_size(v) do
+                  {:ok, size} -> update_settings_from_tokens!(find_options, Map.get(int_arg_action_map, k).(size, settings), ts)
+                  {:error, message} -> raise FindError, message: message
+                end
               k == :settings_file ->  case update_settings_from_file(find_options, settings, v) do
                 {:ok, new_settings} -> update_settings_from_tokens!(find_options, new_settings, ts)
                 {:error, message} -> raise FindError, message: message
               end
-              true -> raise FindError, message: "Invalid value for option: #{k}"
+              true -> raise FindError, message: "Invalid value for string option: #{k}"
             end
           :unknown ->
             raise FindError, message: "Invalid option: #{t.name}"
