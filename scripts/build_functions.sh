@@ -1100,8 +1100,8 @@ build_haskell_version () {
     log "stack setup"
     make setup
 
-    log "stack build"
-    make build
+    log "stack build --extra-lib-dirs=$(xcrun --show-sdk-path)/usr/lib"
+    stack build --extra-lib-dirs="$(xcrun --show-sdk-path)/usr/lib"
 
     # check for success/failure
     if [ "$?" -eq 0 ]
@@ -1114,8 +1114,8 @@ build_haskell_version () {
         return
     fi
 
-    log "stack install --local-bin-path $base_path/bin"
-    stack install --local-bin-path "$base_path/bin"
+    log "stack install --extra-lib-dirs=$(xcrun --show-sdk-path)/usr/lib --local-bin-path $base_path/bin"
+    stack install --extra-lib-dirs="$(xcrun --show-sdk-path)/usr/lib" --local-bin-path "$base_path/bin"
 
     BUILD_LASTEXITCODE=$?
 
