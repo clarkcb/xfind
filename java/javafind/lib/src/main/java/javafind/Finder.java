@@ -431,7 +431,8 @@ public class Finder {
         }
         if (fileResults.size() > 1) {
             var fileResultSorter = new FileResultSorter(settings);
-            fileResultSorter.sort(new ArrayList<>(fileResults));
+            fileResults = new ArrayList<>(fileResults);
+            fileResultSorter.sort(fileResults);
         }
         return fileResults;
     }
