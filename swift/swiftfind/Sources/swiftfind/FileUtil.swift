@@ -143,7 +143,15 @@ public enum FileUtil {
     }
 
     public static func getSymlinkTarget(_ filePath: String) -> String? {
-        return try? getFileManager().destinationOfSymbolicLink(atPath: expandPath(filePath))
+        var symlinkPath = try? getFileManager().destinationOfSymbolicLink(atPath: expandPath(filePath))
+        if symlinkPath != nil {
+            var parentPath = (symlinkPath! as NSString).deletingLastPathComponent
+            if parentPath == "" {
+                parentPath = (filePath as NSString).deletingLastPathComponent
+                symlinkPath = NSString.path(withComponents: [parentPath, symlinkPath!])
+            }
+        }
+        return symlinkPath
     }
 
     public static func isDotDir(_ filePath: String) -> Bool {
@@ -163,14 +171,9 @@ public enum FileUtil {
     }
 
     public static func splitPath(_ filePath: String) -> (String, String) {
-        var fp = filePath
-        if fp.hasSuffix(separator) {
-            fp = String(fp.dropLast())
-        }
-        if let idx = fp.lastIndex(of: separator[separator.startIndex]) {
-            return (String(fp[..<idx]), String(fp[fp.index(after: idx)...]))
-        }
-        return ("", filePath)
+        var parentPath = (filePath as NSString).deletingLastPathComponent
+        var file = (filePath as NSString).lastPathComponent
+        return (parentPath, file)
     }
 
 //    public static func splitPathWithURL(_ filePath: String) -> (directory: String, fileName: String) {
@@ -179,10 +182,6 @@ public enum FileUtil {
 //    }
 
     public static func joinPath(_ path: String, childPath: String) -> String {
-        if path.hasSuffix(separator) {
-            "\(path)\(childPath)"
-        } else {
-            "\(path)\(separator)\(childPath)"
-        }
+        NSString.path(withComponents: [path, childPath])
     }
 }

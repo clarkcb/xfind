@@ -320,21 +320,19 @@ public class Finder {
         var subDirs = [String]()
 
         for dirElem in dirElems {
-            let subPath = FileUtil.joinPath(dirPath, childPath: dirElem)
+            var subPath = FileUtil.joinPath(dirPath, childPath: dirElem)
             var linkIsDir: Bool = false
             var linkIsFile: Bool = false
+            // TODO: if followSymlinks == false, should we completely ignore it
+            //       or check its type and include if matching file? (latter for now)
             if FileUtil.isSymlink(subPath) {
-                if settings.followSymlinks {
-                    // Determine if dir or file
-                    if let resolvedPath = FileUtil.getSymlinkTarget(subPath) {
-                        if FileUtil.isDirectory(resolvedPath) {
-                            linkIsDir = true
-                        } else if FileUtil.isReadableFile(subPath) {
-                            linkIsFile = true
-                        }
+                // Determine if dir or file
+                if let resolvedPath = FileUtil.getSymlinkTarget(subPath) {
+                    if FileUtil.isDirectory(resolvedPath) {
+                        linkIsDir = true
+                    } else if FileUtil.isReadableFile(resolvedPath) {
+                        linkIsFile = true
                     }
-                } else {
-                    continue
                 }
             }
             if FileUtil.isDirectory(subPath) || linkIsDir {
