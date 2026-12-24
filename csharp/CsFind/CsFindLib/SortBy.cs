@@ -15,7 +15,18 @@ public static class SortByUtil
 {
 	public static SortBy GetSortByFromName(string sortByName)
 	{
-		return Enum.TryParse<SortBy>(sortByName, out var sortBy) ? sortBy : SortBy.FilePath;
+		if (Enum.TryParse<SortBy>(sortByName, out var sortBy))
+		{
+			return sortBy;
+		}
+		return sortByName.ToUpper() switch
+		{
+			"NAME" => SortBy.FileName,
+			"SIZE" => SortBy.FileSize,
+			"TYPE" => SortBy.FileType,
+			"MTIME" => SortBy.LastMod,
+			_ => SortBy.FilePath
+		};
 	}
 
 	public static string GetNameFromSortBy(SortBy? sortBy)
