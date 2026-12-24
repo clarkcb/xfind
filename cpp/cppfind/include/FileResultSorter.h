@@ -1,6 +1,9 @@
 #ifndef CPPFIND_FILERESULTSORTER_H
 #define CPPFIND_FILERESULTSORTER_H
 
+#include <algorithm>
+#include <functional>
+#include <vector>
 #include "FileResult.h"
 #include "FindSettings.h"
 

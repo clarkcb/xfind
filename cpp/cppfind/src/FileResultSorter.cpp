@@ -164,6 +164,8 @@ namespace cppfind {
 
     void FileResultSorter::sort(std::vector<FileResult>& file_results) const {
         const auto sort_comparator = get_file_result_comparator();
-        std::ranges::sort(file_results, sort_comparator);
+        std::ranges::sort(file_results, [&](const FileResult& a, const FileResult& b) -> bool {
+            return sort_comparator(const_cast<FileResult&>(a), const_cast<FileResult&>(b));
+        });
     }
 }
