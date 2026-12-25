@@ -12,10 +12,17 @@ Path *new_path(const char *file_path)
     Path *path = malloc(sizeof(Path));
     assert(path != NULL);
     const size_t path_len = strnlen(file_path, MAX_PATH_LENGTH) * sizeof(char);
-    int idx = index_of_char_in_string(PATH_SEPARATOR, file_path);
-    if (idx == -1) {
-        path->dir = "";
-        path->file_name = strdup(file_path);
+    if (path_len == 0) return path;
+    const int path_sep_idx = index_of_char_in_string(PATH_SEPARATOR, file_path);
+    if (path_sep_idx == -1) {
+        if (path_len == 1 && file_path[0] == '.') {
+            path->dir = ".";
+        } else if (path_len == 2 && strncmp(file_path, "..", path_len) == 0) {
+            path->dir = "..";
+        } else {
+            path->dir = "";
+            path->file_name = strdup(file_path);
+        }
     } else {
         char *d = malloc(path_len);
         char *f = malloc(path_len);
@@ -179,17 +186,16 @@ void path_to_string(const Path *path, char *s) {
         if (is_null_or_empty_string(path->dir) && is_null_or_empty_string(path->file_name)) {
             strcat(s, "");
         } else if (is_null_or_empty_string(path->dir)) {
-            if (strncmp(path->file_name, ".", 5) != 0) {
-                strcat(s, ".");
-                strcat(s, PATH_SEPARATOR_S);
-            }
+            strcat(s, ".");
+            strcat(s, PATH_SEPARATOR_S);
+            path_len += 2;
             strcat(s, path->file_name);
         } else if (is_null_or_empty_string(path->file_name)) {
             strcat(s, path->dir);
         } else {
-            strcat(s, path->dir);
-            strcat(s, PATH_SEPARATOR_S);
-            strcat(s, path->file_name);
+            char joined[MAX_PATH_LENGTH] = {0};
+            join_path(path->dir, path->file_name, joined);
+            strcat(s, joined);
         }
     }
     s[path_len] = '\0';
