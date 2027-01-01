@@ -1,0 +1,78 @@
+{
+    "ref": {
+        "common_out_dirpatterns": [
+            "build", "cmake", "node_modules", "pycache", "target", "vendor", "venv"
+        ],
+        "scriptpath": "$XFIND_PATH/scripts",
+        "sharedpath": "$XFIND_PATH/shared"
+    },
+    "scenarios": [
+        {
+            "group": "sorting",
+            "name": "sort shared files by path",
+            "args": ["--sort-by", "path"],
+            "common_args": ["sharedpath"]
+        },
+        {
+            "group": "sorting",
+            "name": "sort shared files by filename",
+            "args": ["--sort-by", "name"],
+            "common_args": ["sharedpath"]
+        },
+        {
+            "group": "sorting",
+            "name": "sort scripts files by path case-insensitive",
+            "args": ["--sort-by", "path", "--sort-caseinsensitive"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ]
+        },
+        {
+            "group": "sorting",
+            "name": "sort scripts files by filename case-insensitive",
+            "args": ["--sort-by", "name", "--sort-caseinsensitive"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ]
+        },
+        {
+            "group": "sorting",
+            "name": "sort shared files by filesize",
+            "args": ["--sort-by", "size"],
+            "common_args": ["sharedpath"]
+
+        },
+        {
+            "group": "sorting",
+            "name": "sort shared files by filesize descending",
+            "args": ["--sort-by", "size", "--sort-descending"],
+            "common_args": ["sharedpath"]
+        },
+        {
+            "group": "sorting",
+            "name": "sort shared files by filetype",
+            "args": ["--sort-by", "type"],
+            "common_args": ["sharedpath"]
+        },
+        {
+            "group": "sorting",
+            "name": "sort shared files by filetype descending",
+            "args": ["--sort-by", "type", "--sort-descending"],
+            "common_args": ["sharedpath"]
+        },
+        {
+            "group": "sorting",
+            "name": "sort shared files by lastmod",
+            "args": ["--sort-by", "lastmod"],
+            "common_args": ["sharedpath"]
+        },
+        {
+            "group": "sorting",
+            "name": "sort shared files by lastmod descending",
+            "args": ["--sort-by", "lastmod", "--sort-descending"],
+            "common_args": ["sharedpath"]
+        }
+    ],
+    "ignore_scenarios": [
+    ]
+}

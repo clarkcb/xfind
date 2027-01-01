@@ -1,0 +1,49 @@
+{
+    "ref": {
+        "common_out_dirpatterns": [
+            "node_modules", "pycache", "target", "venv"
+        ],
+        "common_startpaths": ["~/src/xfind/scripts"],
+        "scriptpath": "$XSEARCH_PATH/scripts",
+        "sharedpath": "$XSEARCH_PATH/shared"
+    },
+    "scenarios": [
+        {
+            "group": "format",
+            "name": "format with %p",
+            "args": ["--format", "%p", "--maxdepth", "1", "/Users/cary/src/xsearch/scripts"],
+            "common_args": [
+            ]
+        },
+        {
+            "group": "format",
+            "name": "format with %p",
+            "args": ["--format", "%%p: %p", "--maxdepth", "1", "/Users/cary/src/xsearch/scripts"],
+            "common_args": [
+            ]
+        },
+        {
+            "group": "format",
+            "name": "format with %h and %f",
+            "args": ["--format", "%h / %f", "--maxdepth", "1", "/Users/cary/src/xsearch/scripts"],
+            "common_args": [
+            ]
+        },
+        {
+            "group": "format",
+            "name": "format with %p and %s",
+            "args": ["--format", "%p: %s", "--maxdepth", "1", "/Users/cary/src/xsearch/scripts"],
+            "common_args": [
+            ]
+        },
+        {
+            "group": "format",
+            "name": "format with %p and %t",
+            "args": ["--format", "%p: %t", "--maxdepth", "1", "/Users/cary/src/xsearch/scripts"],
+            "common_args": [
+            ]
+        }
+    ],
+    "ignore_scenarios": [
+    ]
+}

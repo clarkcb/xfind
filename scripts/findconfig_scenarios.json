@@ -1,0 +1,67 @@
+{
+    "ref": {
+        "common_out_dirpatterns": [
+            "node_modules", "pycache", "target", "venv"
+        ],
+        "common_startpaths": ["~/src/xfind/scripts"],
+        "scriptpath": "$XSEARCH_PATH/scripts",
+        "sharedpath": "$XSEARCH_PATH/shared"
+    },
+    "scenarios": [
+        {
+            "group": "findconfig",
+            "name": "default findconfig",
+            "args": ["--maxdepth", "3"],
+            "common_args": [
+                "common_startpaths"
+            ]
+        },
+        {
+            "group": "findconfig",
+            "name": "findconfig with valid custom XFIND_CONFIG_DIR",
+            "args": ["--maxdepth", "3"],
+            "env_vars": ["XFIND_CONFIG_DIR=/Users/cary/.config/xfind"],
+            "common_args": [
+                "common_startpaths"
+            ]
+        },
+        {
+            "group": "findconfig",
+            "name": "findconfig with invalid custom XFIND_CONFIG_DIR",
+            "args": ["--maxdepth", "3"],
+            "env_vars": ["XFIND_CONFIG_DIR=/Users/cary/.config/xfind_invalid"],
+            "common_args": [
+                "common_startpaths"
+            ]
+        },
+        {
+            "group": "findconfig",
+            "name": "findconfig with valid custom XDG_CONFIG_HOME",
+            "args": ["--maxdepth", "3"],
+            "env_vars": ["XDG_CONFIG_HOME=/Users/cary/.config"],
+            "common_args": [
+                "common_startpaths"
+            ]
+        },
+        {
+            "group": "findconfig",
+            "name": "findconfig with invalid custom XDG_CONFIG_HOME",
+            "args": ["--maxdepth", "3"],
+            "env_vars": ["XDG_CONFIG_HOME=/Users/cary/.config_invalid"],
+            "common_args": [
+                "common_startpaths"
+            ]
+        },
+        {
+            "group": "findconfig",
+            "name": "findconfig with non-standard XDG_CONFIG_HOME",
+            "args": ["--maxdepth", "2"],
+            "env_vars": ["XDG_CONFIG_HOME=/Users/cary/src/xfind/shared/xdg_config_home"],
+            "common_args": [
+                "common_startpaths"
+            ]
+        }
+    ],
+    "ignore_scenarios": [
+    ]
+}

@@ -1,0 +1,168 @@
+{
+    "ref": {
+        "common_out_dirpatterns": [
+            "build", "cmake", "node_modules", "pycache", "target", "vendor", "venv"
+        ],
+        "common_in_extensions": ["py", "rb"],
+        "common_out_extensions": ["py", "rb"],
+        "common_startpaths": ["$XFIND_PATH/python", "$XFIND_PATH/ruby"],
+        "scriptpath": "$XFIND_PATH/scripts",
+        "sharedpath": "$XFIND_PATH/shared"
+    },
+    "scenarios": [
+        {
+            "group": "match filename",
+            "name": "find with \"find\" in filename",
+            "args": ["-f", "find"],
+            "common_args": [
+                "common_out_dirpatterns", "common_in_extensions", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match filename",
+            "name": "find with \"find\" not in filename",
+            "args": ["-F", "find"],
+            "common_args": [
+                "common_out_dirpatterns", "common_in_extensions", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match filename",
+            "name": "find blank filename (should find nothing)",
+            "args": ["-f", "^$"],
+            "common_args": [
+                "common_out_dirpatterns", "common_in_extensions", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find \"audio\" filetype",
+            "args": ["-t", "audio"],
+            "common_args": [
+                "common_out_dirpatterns", "common_in_extensions", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find not \"audio\" filetype",
+            "args": ["-T", "audio"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find \"binary\" filetype",
+            "args": ["-t", "binary"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find not \"binary\" filetype",
+            "args": ["-T", "binary"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find \"code\" filetype",
+            "args": ["-t", "code"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find not \"code\" filetype",
+            "args": ["-T", "code"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find \"font\" filetype",
+            "args": ["-t", "font"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find not \"font\" filetype",
+            "args": ["-T", "font"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find \"image\" filetype",
+            "args": ["-t", "image"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find not \"image\" filetype",
+            "args": ["-T", "image"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find \"text\" filetype",
+            "args": ["-t", "text"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find not \"text\" filetype",
+            "args": ["-T", "text"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find \"video\" filetype",
+            "args": ["-t", "video"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find not \"video\" filetype",
+            "args": ["-T", "video"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find \"xml\" filetype",
+            "args": ["-t", "xml"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        },
+        {
+            "group": "match file type",
+            "name": "find not \"xml\" filetype",
+            "args": ["-T", "xml"],
+            "common_args": [
+                "common_out_dirpatterns", "common_startpaths"
+            ]
+        }
+    ],
+    "ignore_scenarios": [
+    ]
+}

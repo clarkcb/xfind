@@ -1,0 +1,27 @@
+{
+    "ref": {
+        "common_startpaths": ["$XFIND_PATH/scripts"],
+        "scriptpath": "$XFIND_PATH/scripts",
+        "sharedpath": "$XFIND_PATH/shared"
+    },
+    "scenarios": [
+        {
+            "group": "text-file-encoding",
+            "name": "UTF-8 encoding",
+            "args": ["-e", "UTF-8", "--settings-file", "$XFIND_PATH/shared/settings_utf8_日本.json"],
+            "common_args": [
+            ],
+            "replace_exe_name": true
+        }
+    ],
+    "ignore_scenarios": [
+        {
+            "group": "text-file-encoding",
+            "name": "default encoding (UTF-8)",
+            "args": ["--settings-file", "$XFIND_PATH/shared/settings.json"],
+            "common_args": [
+            ],
+            "replace_exe_name": true
+        }
+    ]
+}

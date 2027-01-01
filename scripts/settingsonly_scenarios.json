@@ -1,0 +1,15 @@
+{
+    "ref": {
+        "scriptpath": "$XFIND_PATH/scripts",
+        "sharedpath": "$XFIND_PATH/shared"
+    },
+    "scenarios": [
+        {
+            "group": "settings-only",
+            "name": "settings-only",
+            "args": ["-t", "code", "--settingsonly"],
+            "case_insensitive_cmp": true,
+            "replace_exe_name": true
+        }
+    ]
+}

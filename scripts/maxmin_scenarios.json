@@ -1,0 +1,113 @@
+{
+    "ref": {
+        "common_out_dirpatterns": [
+            "build", "cmake", "node_modules", "pycache", "target", "vendor", "venv"
+        ],
+        "common_in_extensions": ["py", "rb"],
+        "common_out_extensions": ["py", "rb"],
+        "common_startpaths": ["$XFIND_PATH/python", "$XFIND_PATH/ruby"],
+        "scriptpath": "$XFIND_PATH/scripts",
+        "sharedpath": "$XFIND_PATH/shared"
+    },
+    "scenarios": [
+        {
+            "group": "filter by maxdepth/mindepth",
+            "name": "filter files with depth <= maxdepth",
+            "args": ["--maxdepth", "3"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ]
+        },
+        {
+            "group": "filter by maxdepth/mindepth",
+            "name": "filter files with depth >= mindepth",
+            "args": ["--mindepth", "2"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ]
+        },
+        {
+            "group": "filter by maxdepth/mindepth",
+            "name": "filter files by maxdepth and mindepth",
+            "args": ["--maxdepth", "3", "--mindepth", "2"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ]
+        },
+        {
+            "group": "filter by maxdepth/mindepth",
+            "name": "filter files by invalid range maxdepth and mindepth",
+            "args": ["--maxdepth", "2", "--mindepth", "3"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ],
+            "replace_exe_name": true
+        },
+        {
+            "group": "filter by maxlastmod/minlastmod",
+            "name": "filter files with lastmod <= maxlastmod",
+            "args": ["--maxlastmod", "2022-12-30"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ]
+        },
+        {
+            "group": "filter by maxlastmod/minlastmod",
+            "name": "filter files with lastmod >= minlastmod",
+            "args": ["--minlastmod", "2020-01-01"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ]
+        },
+        {
+            "group": "filter by maxlastmod/minlastmod",
+            "name": "filter files by maxlastmod and minlastmod",
+            "args": ["--maxlastmod", "2022-12-30", "--minlastmod", "2020-01-01"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ]
+        },
+        {
+            "group": "filter by maxlastmod/minlastmod",
+            "name": "filter files by invalid range maxlastmod and minlastmod",
+            "args": ["--maxlastmod", "2020-01-01", "--minlastmod", "2022-12-30"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ],
+            "replace_exe_name": true
+        },
+        {
+            "group": "filter by maxsize/minsize",
+            "name": "filter files with size < maxsize",
+            "args": ["--maxsize", "10000"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ]
+        },
+        {
+            "group": "filter by maxsize/minsize",
+            "name": "filter files with size > minsize",
+            "args": ["--minsize", "1000"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ]
+        },
+        {
+            "group": "filter by maxsize/minsize",
+            "name": "filter files by maxsize and minsize",
+            "args": ["--maxsize", "10000", "--minsize", "5000"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ]
+        },
+        {
+            "group": "filter by maxsize/minsize",
+            "name": "filter files by invalid range maxsize and minsize",
+            "args": ["--maxsize", "5000", "--minsize", "10000"],
+            "common_args": [
+                "common_out_dirpatterns", "scriptpath"
+            ],
+            "replace_exe_name": true
+        }
+    ]
+}
