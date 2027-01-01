@@ -164,7 +164,7 @@ update_clojure_version () {
     if [ ! -d "$clj_version_path" ]
     then
         log_error "Path not found: $clj_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -197,7 +197,7 @@ update_cpp_version () {
     if [ ! -d "$cpp_version_path" ]
     then
         log_error "Path not found: $cpp_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -222,50 +222,42 @@ update_csharp_version () {
     DOTNET_VERSION=$(dotnet --version)
     log "dotnet version: $DOTNET_VERSION"
 
-    # ensure nuget is installed
-    if [ -z "$(which nuget)" ]
-    then
-        log_error "You need to install nuget"
-        UPDATE_LASTEXITCODE=1
-        return
-    fi
-
-    NUGET_VERSION=$(nuget 2>&1 | head -n 1 | awk '{print $3}')
-    log "nuget version: $NUGET_VERSION"
-
     cs_version_path="$base_path/csharp/$cs_version_name"
     log "cs_version_path: $cs_version_path"
 
     if [ ! -d "$cs_version_path" ]
     then
         log_error "Path not found: $cs_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
     log "cd $cs_version_path"
     cd "$cs_version_path"
 
-    dotnet list package --format json | jq -r '
-        .projects[]
-        | .frameworks[]?
-        | select(has("topLevelPackages"))
-        | .topLevelPackages[]
-        | "\(.id) \(.requestedVersion) \(.resolvedVersion)"
-      ' | while IFS= read -r line; do
-        # echo "line: $line"
-        PACKAGE=$(echo "$line" | awk '{print $1}')
-        REQUESTED=$(echo "$line" | awk '{print $2}')
-        RESOLVED=$(echo "$line" | awk '{print $3}')
-        if [ "$REQUESTED" != "$RESOLVED" ]
-        then
-            log_error "Package \"$PACKAGE\" requested ($REQUESTED) != resolved ($RESOLVED)"
-            UPDATE_LASTEXITCODE=1
-            return
-        else
-            log "Package \"$PACKAGE\" requested == resolved: $RESOLVED"
-        fi
-    done
+    # dotnet list package --format json | jq -r '
+    #     .projects[]
+    #     | .frameworks[]?
+    #     | select(has("topLevelPackages"))
+    #     | .topLevelPackages[]
+    #     | "\(.id) \(.requestedVersion) \(.resolvedVersion)"
+    #   ' | while IFS= read -r line; do
+    #     # echo "line: $line"
+    #     PACKAGE=$(echo "$line" | awk '{print $1}')
+    #     REQUESTED=$(echo "$line" | awk '{print $2}')
+    #     RESOLVED=$(echo "$line" | awk '{print $3}')
+    #     if [ "$REQUESTED" != "$RESOLVED" ]
+    #     then
+    #         log_error "Package \"$PACKAGE\" requested ($REQUESTED) != resolved ($RESOLVED)"
+    #         UPDATE_LASTEXITCODE=1
+    #         return
+    #     else
+    #         log "Package \"$PACKAGE\" requested == resolved: $RESOLVED"
+    #     fi
+    # done
+
+    log "dotnet list package --outdated"
+    dotnet list package --outdated
 
     UPDATE_LASTEXITCODE=$?
 
@@ -296,7 +288,7 @@ update_dart_version () {
     if [ ! -d "$dart_version_path" ]
     then
         log_error "Path not found: $dart_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -363,7 +355,7 @@ update_elixir_version () {
     if [ ! -d "$ex_version_path" ]
     then
         log_error "Path not found: $ex_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -398,52 +390,44 @@ update_fsharp_version () {
     DOTNET_VERSION=$(dotnet --version)
     log "dotnet version: $DOTNET_VERSION"
 
-    # ensure nuget is installed
-    if [ -z "$(which nuget)" ]
-    then
-        log_error "You need to install nuget"
-        UPDATE_LASTEXITCODE=1
-        return
-    fi
-
-    NUGET_VERSION=$(nuget 2>&1 | head -n 1 | awk '{print $3}')
-    log "nuget version: $NUGET_VERSION"
-
     fs_version_path="$base_path/fsharp/$fs_version_name"
     log "fs_version_path: $fs_version_path"
 
     if [ ! -d "$fs_version_path" ]
     then
         log_error "Path not found: $fs_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
     log "cd $fs_version_path"
     cd "$fs_version_path"
 
-    dotnet list package --format json | jq -r '
-        .projects[]
-        | .frameworks[]?
-        | select(has("topLevelPackages"))
-        | .topLevelPackages[]
-        | "\(.id) \(.requestedVersion) \(.resolvedVersion)"
-      ' | while IFS= read -r line; do
-        # echo "line: $line"
-        PACKAGE=$(echo "$line" | awk '{print $1}')
-        REQUESTED=$(echo "$line" | awk '{print $2}')
-        RESOLVED=$(echo "$line" | awk '{print $3}')
-        # echo "PACKAGE: $PACKAGE"
-        # echo "REQUESTED: $REQUESTED"
-        # echo "RESOLVED: $RESOLVED"
-        if [ "$REQUESTED" != "$RESOLVED" ]
-        then
-            log_error "Package \"$PACKAGE\" requested ($REQUESTED) != resolved ($RESOLVED)"
-            UPDATE_LASTEXITCODE=1
-        else
-            log "Package \"$PACKAGE\" requested == resolved: $RESOLVED"
-        fi
-    done
+    # dotnet list package --format json | jq -r '
+    #     .projects[]
+    #     | .frameworks[]?
+    #     | select(has("topLevelPackages"))
+    #     | .topLevelPackages[]
+    #     | "\(.id) \(.requestedVersion) \(.resolvedVersion)"
+    #   ' | while IFS= read -r line; do
+    #     # echo "line: $line"
+    #     PACKAGE=$(echo "$line" | awk '{print $1}')
+    #     REQUESTED=$(echo "$line" | awk '{print $2}')
+    #     RESOLVED=$(echo "$line" | awk '{print $3}')
+    #     # echo "PACKAGE: $PACKAGE"
+    #     # echo "REQUESTED: $REQUESTED"
+    #     # echo "RESOLVED: $RESOLVED"
+    #     if [ "$REQUESTED" != "$RESOLVED" ]
+    #     then
+    #         log_error "Package \"$PACKAGE\" requested ($REQUESTED) != resolved ($RESOLVED)"
+    #         UPDATE_LASTEXITCODE=1
+    #     else
+    #         log "Package \"$PACKAGE\" requested == resolved: $RESOLVED"
+    #     fi
+    # done
+
+    log "dotnet list package --outdated"
+    dotnet list package --outdated
 
     UPDATE_LASTEXITCODE=$?
 
@@ -475,7 +459,7 @@ update_go_version () {
     if [ ! -d "$go_version_path" ]
     then
         log_error "Path not found: $go_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -512,7 +496,7 @@ update_groovy_version () {
     if [ ! -d "$groovy_version_path" ]
     then
         log_error "Path not found: $groovy_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -565,7 +549,7 @@ update_haskell_version () {
     if [ -z "$(which ghc)" ]
     then
         log_error "You need to install ghc"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -589,7 +573,7 @@ update_haskell_version () {
     if [ ! -d "$hs_version_path" ]
     then
         log_error "Path not found: $hs_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -633,7 +617,7 @@ update_java_version () {
     if [ ! -d "$java_version_path" ]
     then
         log_error "Path not found: $java_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -710,7 +694,7 @@ update_javascript_version () {
     if [ ! -d "$js_version_path" ]
     then
         log_error "Path not found: $js_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -754,7 +738,7 @@ update_kotlin_version () {
     if [ ! -d "$kt_version_path" ]
     then
         log_error "Path not found: $kt_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -819,7 +803,7 @@ update_objc_version () {
     if [ ! -d "$objc_version_path" ]
     then
         log_error "Path not found: $objc_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -882,7 +866,7 @@ update_perl_version () {
     if [ ! -d "$pl_version_path" ]
     then
         log_error "Path not found: $pl_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -930,7 +914,7 @@ update_php_version () {
     if [ ! -d "$php_version_path" ]
     then
         log_error "Path not found: $php_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -991,7 +975,7 @@ update_powershell_version () {
     if [ ! -d "$ps1_version_path" ]
     then
         log_error "Path not found: $ps1_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -1013,7 +997,7 @@ update_python_version () {
     if [ ! -d "$py_version_path" ]
     then
         log_error "Path not found: $py_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -1076,7 +1060,7 @@ update_ruby_version () {
     if [ ! -d "$rb_version_path" ]
     then
         log_error "Path not found: $rb_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -1136,7 +1120,7 @@ update_rust_version () {
     if [ ! -d "$rs_version_path" ]
     then
         log_error "Path not found: $rs_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -1189,7 +1173,7 @@ update_scala_version () {
     if [ ! -d "$scala_version_path" ]
     then
         log_error "Path not found: $scala_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 
@@ -1228,7 +1212,7 @@ update_swift_version () {
     if [ ! -d "$swift_version_path" ]
     then
         log_error "Path not found: $swift_version_path"
-        BUILD_LASTEXITCODE=1
+        UPDATE_LASTEXITCODE=1
         return
     fi
 

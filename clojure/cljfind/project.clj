@@ -4,7 +4,7 @@
   :license {:name "Eclipse Public License"
             :url "http://www.eclipse.org/legal/epl-v10.html"}
   :dependencies [
-                  [org.clojure/clojure "1.12.4"]
+                  [org.clojure/clojure "1.12.8"]
                   [org.clojure/data.json "2.5.2"]
                   [clojure.java-time "1.4.3"]
                 ]
