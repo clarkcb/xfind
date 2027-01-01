@@ -185,8 +185,12 @@ void join_path(const char *p1, const char *p2, char *joined)
     if (p1) {
         strncpy(joined, p1, p1_len);
         if (p2) {
-            joined[p1_len] = PATH_SEPARATOR;
-            joined[p1_len + 1] = '\0';
+            if (p1[p1_len - 1] == PATH_SEPARATOR) {
+                joined[p1_len] = '\0';
+            } else {
+                joined[p1_len] = PATH_SEPARATOR;
+                joined[p1_len + 1] = '\0';
+            }
         }
     } else {
         *joined = 0;
@@ -199,9 +203,12 @@ void join_path(const char *p1, const char *p2, char *joined)
 
 void split_path(const char *fp, char** p, char** f)
 {
+    if (fp == NULL || strnlen(fp, 2) == 0) return;
     const char* slptr = strrchr(fp, PATH_SEPARATOR);
     if (slptr) {
         *p = strndup(fp, (size_t)(slptr - fp));
+        // *p = strndup(fp, (size_t)(slptr - (fp - 1)));
+        strncat(*p, PATH_SEPARATOR_S, 1);
         *f = strdup(++slptr);
     } else {
         *p = strdup(".");
